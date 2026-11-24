@@ -1,6 +1,7 @@
 """Tests for STL export + watertightness check (ROADMAP 4.6 step 5 / 4.7)."""
 import numpy as np
 import pandas as pd
+import pytest
 
 from src.export import export_stl as ex
 
@@ -66,6 +67,22 @@ def test_rank_keeps_valid_and_sorts_by_error():
     })
     ranked = ex.rank_candidates(df)
     assert ranked.iloc[0]["file"] == "a"  # smaller E error first
+
+
+def test_rank_uses_all_three_relative_property_errors():
+    df = pd.DataFrame({
+        "file": ["e_only", "balanced"],
+        "valid": [True, True],
+        "target_E": [1.0, 1.0],
+        "E_eff": [1.0, 1.1],
+        "target_rho": [0.5, 0.5],
+        "achieved_rho": [0.8, 0.5],
+        "target_nu": [0.25, 0.25],
+        "nu_eff": [0.4, 0.25],
+    })
+    ranked = ex.rank_candidates(df)
+    assert ranked.iloc[0]["file"] == "balanced"
+    assert ranked.iloc[0]["rel_err"] == pytest.approx(0.1 / 3)
 
 
 def test_rank_falls_back_without_valid_column():

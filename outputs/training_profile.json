@@ -1,0 +1,9 @@
+{
+  "steps": 50,
+  "warmup_steps": 5,
+  "physics_term": "disabled during configured lambda warmup",
+  "batch_size": 8,
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "peak_memory_bytes": 894257664,
+  "operator_summary": "See outputs/training_profile.txt"
+}

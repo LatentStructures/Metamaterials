@@ -1,0 +1,4 @@
+benchmark,max_rel_err,within_tolerance
+solid_cube,4.610734016807783e-12,True
+laminate_x,1.2537059872615435e-07,True
+aligned_rods_x,6.23111748658362e-07,True

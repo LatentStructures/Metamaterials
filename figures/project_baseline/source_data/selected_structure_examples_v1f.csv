@@ -1,0 +1,7 @@
+arm,band,target_index,file,target_E,target_rho,target_nu,E_eff,achieved_rho,nu_eff,valid
+physics on,Low density,16,outputs/final_acceptance_v1f/v1f_physics_on/sample_t16_s00.npy,0.030371517,0.16748047,0.31306124,0.0268809258169822,0.15228271484375,0.3307420559392608,True
+physics on,Mid density,2,outputs/final_acceptance_v1f/v1f_physics_on/sample_t02_s00.npy,0.10030382,0.3317871,0.2867211,0.1147884197553212,0.331268310546875,0.2540985793131238,True
+physics on,High density,43,outputs/final_acceptance_v1f/v1f_physics_on/sample_t43_s00.npy,0.17904116,0.49291992,0.22151645,0.1786451144097265,0.495452880859375,0.2206571380201074,True
+physics off,Low density,11,outputs/final_acceptance_v1f/v1f_physics_off/sample_t11_s00.npy,0.043174773,0.16992188,0.26249677,0.0401678395656455,0.159027099609375,0.2656699736783992,True
+physics off,Mid density,2,outputs/final_acceptance_v1f/v1f_physics_off/sample_t02_s00.npy,0.10030382,0.3317871,0.2867211,0.1031260618265095,0.335113525390625,0.2833497109297759,True
+physics off,High density,43,outputs/final_acceptance_v1f/v1f_physics_off/sample_t43_s00.npy,0.17904116,0.49291992,0.22151645,0.1787977624067549,0.49365234375,0.2215700988314725,True

@@ -2,7 +2,7 @@
 
 Consumes the outputs of ``evaluate.py`` (``per_sample.csv``) or of ``sample.py``
 (``samples_manifest.csv``).  It keeps only the validity-passing rows (when the
-source is an evaluation report), ranks them by reconstruction error, exports the
+source is an evaluation report), ranks them by mean relative property error, exports the
 top-N voxel grids as smooth marching-cubes STL files, and records a
 watertightness/closed-manifold sanity check per file:
 
@@ -47,19 +47,35 @@ def _load_manifest(samples_dir: Path) -> pd.DataFrame:
 
 
 def rank_candidates(df: pd.DataFrame) -> pd.DataFrame:
-    """Keep validity-passing rows and sort by reconstruction error ascending.
+    """Keep valid rows and rank by mean relative error across available properties.
 
     Falls back to all rows when no ``valid``/error columns exist (raw sampling
-    output), so the command still runs on a fresh ``sample.py`` directory.
+    output), so the command still runs on a fresh ``sample.py`` directory. If
+    all three evaluated properties are available, use their mean absolute
+    relative error; older/partial manifests fall back to E, then density.
     """
     df = df.copy()
     if "valid" in df.columns:
         df = df[df["valid"].fillna(False).astype(bool)]
-    if {"E_eff", "target_E"}.issubset(df.columns):
+    property_columns = (
+        ("E_eff", "target_E"),
+        ("achieved_rho", "target_rho"),
+        ("nu_eff", "target_nu"),
+    )
+    available = [pair for pair in property_columns
+                 if set(pair).issubset(df.columns)]
+    if len(available) == len(property_columns):
+        errors = []
+        for achieved, target in available:
+            denom = df[target].abs().clip(lower=1e-9)
+            errors.append((df[achieved] - df[target]).abs() / denom)
+        df["rel_err"] = pd.concat(errors, axis=1).mean(axis=1)
+    elif {"E_eff", "target_E"}.issubset(df.columns):
         denom = df["target_E"].abs().clip(lower=1e-9)
         df["rel_err"] = (df["E_eff"] - df["target_E"]).abs() / denom
     elif {"achieved_rho", "target_rho"}.issubset(df.columns):
-        df["rel_err"] = (df["achieved_rho"] - df["target_rho"]).abs()
+        denom = df["target_rho"].abs().clip(lower=1e-9)
+        df["rel_err"] = (df["achieved_rho"] - df["target_rho"]).abs() / denom
     if "rel_err" in df.columns:
         df = df.sort_values("rel_err")
     return df.reset_index(drop=True)

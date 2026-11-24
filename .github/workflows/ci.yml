@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up micromamba
+        uses: mamba-org/setup-micromamba@v1
+        with:
+          micromamba-version: 'latest'
+          environment-file: environment.yml
+          create-args: >-
+            -n metamaterials
+          init-shell: >-
+            bash
+          cache-environment: true
+          cache-downloads: true
+
+      - name: Show environment info
+        shell: bash -l {0}
+        run: |
+          micromamba env list
+          micromamba run -n metamaterials python --version
+
+      - name: Install PyTorch (CPU wheels for CI)
+        shell: bash -l {0}
+        run: |
+          micromamba run -n metamaterials pip install "torch==2.14.0" --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Verify environment
+        shell: bash -l {0}
+        run: |
+          micromamba run -n metamaterials python -c "import torch, dolfinx, h5py, pyvista, skimage, numpy; print('imports ok'); print('torch:', torch.__version__); print('cuda_available:', torch.cuda.is_available())"
+
+      - name: Install ruff
+        shell: bash -l {0}
+        run: |
+          micromamba run -n metamaterials pip install ruff
+
+      - name: Run smoke test
+        shell: bash -l {0}
+        run: |
+          micromamba run -n metamaterials python tests/smoke_test.py
+
+      - name: Run pytest
+        shell: bash -l {0}
+        run: |
+          micromamba run -n metamaterials python -m pytest tests -q
+
+      - name: Run ruff check
+        shell: bash -l {0}
+        run: |
+          micromamba run -n metamaterials ruff check src tests scripts
+
+      - name: Upload test artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-logs
+          path: |
+            .pytest_cache/
+            **/*.log
+          if-no-files-found: ignore

@@ -1,0 +1,58 @@
+{
+  "design": "same checkpoint, targets, draw seeds, and live weights; only x0 clamp range differs",
+  "range_01": {
+    "draws": 540,
+    "validity": 0.9722222222222222,
+    "valid_draws": 525,
+    "failure_reasons": {
+      "min_wall_thickness": 12,
+      "connectivity": 3
+    },
+    "mean_absolute_density_error": 0.004793148586790318,
+    "median_absolute_density_error": 0.0030570352868638517,
+    "mean_density_bias": 0.0009266079259722407
+  },
+  "range_legacy_minus1_1": {
+    "draws": 540,
+    "validity": 0.9703703703703703,
+    "valid_draws": 524,
+    "failure_reasons": {
+      "min_wall_thickness": 14,
+      "connectivity": 2
+    },
+    "mean_absolute_density_error": 0.006094143766315239,
+    "median_absolute_density_error": 0.004007647107367812,
+    "mean_density_bias": -0.0016633172042360925
+  },
+  "paired_draws": 540,
+  "mean_voxel_flips_per_draw": 3154.9814814814813,
+  "mean_fraction_voxels_flipped": 0.09628239384403935,
+  "one_paired_valid_sample_fea_subset": {
+    "range_01": [
+      {
+        "file": "sample_t00_s00.npy",
+        "target_E": 0.1212180402397874,
+        "target_rho": 0.3088149006768888,
+        "target_nu": 0.2571663206157428,
+        "achieved_rho": 0.312408447265625,
+        "E_eff": 0.0882674746284764,
+        "nu_eff": 0.2684617325388153,
+        "valid": true,
+        "reason": "ok"
+      }
+    ],
+    "legacy": [
+      {
+        "file": "sample_t00_s00.npy",
+        "target_E": 0.1212180402397874,
+        "target_rho": 0.3088149006768888,
+        "target_nu": 0.2571663206157428,
+        "achieved_rho": 0.297149658203125,
+        "E_eff": 0.0983119112610102,
+        "nu_eff": 0.2590332935292621,
+        "valid": true,
+        "reason": "ok"
+      }
+    ]
+  }
+}

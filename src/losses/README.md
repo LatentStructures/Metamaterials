@@ -125,7 +125,7 @@ cheapest way to stay connected at low density: paired across the same targets,
 37/50 are thinner under physics-on than physics-off (Wilcoxon p = 0.0015). So the
 term trades wall thickness for connectivity, which the existing `min_wall_voxels`
 filter then rejects. Treat the claim above as the design intent, not a result;
-see `PROJECT.md` §8 for the full comparison.
+see `PROJECT.md` Section 8 for the full comparison.
 
 Reference implementation for the *hard* version is in
 `src/validation.compute_components` (binary 26-connected labeling); both use
