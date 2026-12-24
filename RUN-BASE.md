@@ -1,5 +1,13 @@
 # Run the baseline
 
+> **HISTORICAL — reproduces the retired baseline, not current work.**
+> For the v1.2 replacement dataset use [`DATASET_SCOPE.md`](DATASET_SCOPE.md); for current v1.2
+> execution use the [handoff](hand-off.md) and [progress register](PROGRESS.md). Every command below (32³ legacy grids,
+> `cubic`/`octet`/`gyroid`, 3D conditioning) targets the legacy code path in
+> `src/geometry/lattice_families.py`, which is a historical control and must not produce golden
+> dataset rows. Results cited here are historical; current results are in
+> [`outputs/README.md`](outputs/README.md). See [`docs/README.md`](docs/README.md).
+
 End-to-end walkthrough for the physics-informed conditional diffusion baseline: generate the
 dataset, train it, sample held-out targets, score them with real FEA, and export STL. Written for
 anyone on the team working from a clean checkout.
@@ -35,10 +43,10 @@ Sanity check the environment (FEA install is the usual blocker):
 
 ```bash
 micromamba run -n metamaterials python tests/smoke_test.py   # solid-cube homogenization, prints C1111
-micromamba run -n metamaterials python -m pytest tests -q    # 170 tests (needs the full env — real FEA regressions run
+micromamba run -n metamaterials python -m pytest tests -q    # 175 tests (needs the full env — real FEA regressions run
 #   real FEA benchmarks via src.fea; smoke_test.py contributes 0 of them and
 #   only runs as a script, so execute it directly for the env DoD)
-micromamba run -n metamaterials ruff check src tests scripts
+micromamba run -n metamaterials ruff check src tests scripts/derive_corrected_dataset.py scripts/select_ema_weights.py
 ```
 
 ---
@@ -86,7 +94,7 @@ snapshotted to `config.json` so a run is reproducible even after `configs/` chan
 >
 > **V1/V1f are the current results; the clipfix pair is the historical baseline.** Results:
 > `outputs/final_acceptance/` (V1), `outputs/final_acceptance_v1f/` (V1f), write-up in `PROJECT.md`
-> §8 "Corrected-proxy matched results". Substitute any of these paths for `runs/baseline/ckpt.pt` in
+> Section 8 "Corrected-proxy matched results". Substitute any of these paths for `runs/baseline/ckpt.pt` in
 > steps 3–5 below.
 >
 > **For V1f checkpoints, sampling and evaluation must pass `--train-config
@@ -155,7 +163,7 @@ locked project-wide (manifest, HDF5 `/conditioning_vector`, model input); do not
 | `--seed N` | override the sampling seed |
 | `--train-config PATH` | conditioning-statistics source; **required for V1f checkpoints** (see below) |
 | `--weights {ema,live}` | `live` (default) or the EMA shadow |
-| `--export-stl` | also write `.stl` surfaces next to the samples (quick look only — it does **not** run the watertightness check or ranking; use step 5 for the ROADMAP §4.7 deliverable) |
+| `--export-stl` | also write `.stl` surfaces next to the samples (quick look only — it does **not** run the watertightness check or ranking; use step 5 for the ROADMAP Section 4.7 deliverable) |
 
 > **Dataset-specific normalization.** A V1f checkpoint (`runs/final_v1f_*`) was trained on
 > `data/v1f/` whose conditioning mean/std differ from `data/`'s (`[0.1809, 0.4055, 0.2668]` vs
@@ -172,7 +180,7 @@ locked project-wide (manifest, HDF5 `/conditioning_vector`, model input); do not
 > (physics-off). To reproduce a corrected headline number, pass that run's selected weight (e.g.
 > `--weights ema-0.9999`); selections live in `outputs/ema_validation*/`*_weights.json`. The legacy
 > `--weights ema` failure (14% vs 92% validity) is a documented decay/schedule artefact of the old
-> single-decay shadow — root cause and dose–response in `PROJECT.md` §8.2. Single-draw numbers are
+> single-decay shadow — root cause and dose–response in `PROJECT.md` Section 8.2. Single-draw numbers are
 > noisy — for a rate with an error bar use several draws:
 
 ```bash
@@ -261,7 +269,7 @@ evaluations ≈ 65 min).
 > previously drew `nu` uniformly across each family's band, independent of `E` and `rho`, which
 > produced targets no material can satisfy and a spurious `nu` R² of 0.31. The single-draw 97.2%
 > above is on the corrected set; the 5-draw 92.2% predates the fix (its validity is unaffected in
-> direction, its `E`/`nu` errors are inflated). See `PROJECT.md` §8.2 "Legacy results".
+> direction, its `E`/`nu` errors are inflated). See `PROJECT.md` Section 8.2 "Legacy results".
 
 ### If it aborts
 
@@ -287,11 +295,12 @@ micromamba run -n metamaterials python -m src.export.export_stl \
     --samples-dir outputs/evaluate --out-dir outputs/export --top-n 5
 ```
 
-Ranks validity-passing candidates by reconstruction error and writes `export_manifest.csv`,
+Ranks validity-passing candidates by mean relative E, density, and ν error when all three are
+available (otherwise it falls back to E, then density), and writes `export_manifest.csv`,
 `export_report.json`, and one `.stl` per candidate.
 
 A periodic cell is not closed on its own, so the surface is **padded with void** before marching
-cubes; that closes it and keeps the winding outward, giving watertight files (ROADMAP §4.7).
+cubes; that closes it and keeps the winding outward, giving watertight files (ROADMAP Section 4.7).
 `--tiles N` replicates the cell N times per axis: `--tiles 2` writes a printable 2×2×2 block instead
 of a single cell.
 
@@ -299,7 +308,7 @@ If no FEA report is available, it falls back to `samples_manifest.csv`. When a r
 multiple sample dirs, `samples_live` is preferred — exporting the EMA grids by mistake is a silent
 failure mode that produces plausible-looking but wrong candidates.
 
-Inspect the result in a mesh viewer (ROADMAP §4.6 step 5 / §4.7); the manifest reports
+Inspect the result in a mesh viewer (ROADMAP Section 4.6 step 5 / Section 4.7); the manifest reports
 `is_watertight` per file so you can see whether you're looking at a valid solid.
 
 ---
@@ -318,92 +327,117 @@ Identical to the baseline except λ₁ = 0, i.e. diffusion loss only. `--physics
 so the two runs stay distinguishable in the logs. Compare with the baseline at the same iteration
 count, then sample and evaluate both the same way.
 
-When you report the result: ROADMAP §7.2 only requires the ablation be **documented**, so the
+When you report the result: ROADMAP Section 7.2 only requires the ablation be **documented**, so the
 baseline obligation is met either way. Read the verdict with the **scoping** framing in `PROJECT.md`
-§8 — stronger claims ("Option B is broken", "λ is mis-tuned", "the premise is wrong") are
+Section 8 — stronger claims ("Option B is broken", "λ is mis-tuned", "the premise is wrong") are
 research-track hypotheses that need a λ sweep or a second seed, not baseline conclusions. The
-measured matched corrected-proxy verdict (λ₁=0 leads on validity and on E/ν error in 7 of 8 property
-cells, single seed) is in `PROJECT.md` §8.1.
+measured matched corrected-proxy verdict (λ₁=0 leads on validity and has lower E/ν error in all
+8 dataset × target-set comparisons; single seed) is in `PROJECT.md` Section 8.1.
 
 ---
 
-## 6b. Reproducing the corrected-proxy runs (V1 / V1f)
+## 6b. Reproducing the corrected-proxy V1f runs
 
-The two matched pipelines that produced the current headline numbers are orchestrated end to end
-(train both arms → verify runs → EMA validation → sample → evaluate → satisfiable-subset +
-family/density reports → summary):
+Use the core `src.*` commands below. The older convenience wrappers referenced in earlier drafts
+were ignored local scripts and depended on helper files that are not present in a clean checkout;
+they are not a supported run path. Generated run directories remain local/ignored artifacts.
+
+After the original dataset is generated (step 1), derive V1f. This copies the audited FEA labels and
+does not launch new FEA:
 
 ```bash
-# V1 — corrected periodic proxy on the original dataset:
-bash scripts/run_matched_arms.sh
-
-# V1f — same protocol on the gate-only corrected dataset
-# (drops the 296 filter-invalid rows; data/v1f/data_card.md):
-bash scripts/run_v1f_after_v1.sh          # passes --train-config configs/train_baseline_v1f.yaml
+micromamba run -n metamaterials python scripts/derive_corrected_dataset.py \
+    --out-dir data/v1f
 ```
 
-Both scripts are resumable phase pipelines: every phase writes a marker under
-`runs/_pipeline*/markers/`, so re-running skips finished phases. Each arm is ~2–3 h on an 8 GB GPU
-plus ~6 min sampling per weight choice and ~5.5 min of FEA per 50-sample evaluation. Key individual
-phases, if you want to re-run one:
+Train the matched seed-0 pair into separate run directories; add `--physics-ablation` only to the
+control run:
 
 ```bash
-# train one arm (V1f example):
 micromamba run -n metamaterials python -m src.train \
     --train-config configs/train_baseline_v1f.yaml \
     --model-config configs/model_baseline.yaml \
-    --run-dir runs/final_v1f_physics_on            # add --physics-ablation for the λ₁=0 arm
+    --run-dir runs/v1f_physics_on
 
-# verify a run reached 30k with grad_clip, EMA shadows, no non-finite:
-micromamba run -n metamaterials python scripts/verify_training_run.py \
-    --run-dir runs/final_v1f_physics_on --out outputs/audit/verify_v1f_physics_on
-
-# EMA/decoy-weight selection on the 90-target validation set:
-micromamba run -n metamaterials python scripts/select_ema_weights.py --help
-
-# sample + evaluate a V1f arm (note --train-config on the sample step):
-micromamba run -n metamaterials python -m src.sample \
-    --checkpoint runs/final_v1f_physics_on/ckpt.pt \
-    --targets data/targets_test_50.csv \
+micromamba run -n metamaterials python -m src.train \
     --train-config configs/train_baseline_v1f.yaml \
-    --weights ema-0.9995 --out-dir outputs/final_acceptance_v1f/v1f_physics_on
-
-# full-set vs satisfiable-subset validity (the verdicts use the ground-truth
-# data/manifest.parquet for BOTH pipelines so V1 and V1f stay comparable):
-micromamba run -n metamaterials python scripts/acceptance_satisfiable_subset.py \
-    --targets data/targets_test_50.csv \
-    --eval outputs/final_acceptance_v1f/evaluate_v1f_physics_on \
-    --manifest data/manifest.parquet \
-    --validity-cache outputs/audit/validity_cache_v1.json \
-    --out outputs/final_acceptance_v1f/satisfiable_v1f_physics_on
-
-# corrected-target 540-draw error bar (5 draws x 108 synthetic targets, both
-# arms; off arm: runs/final_v1f_physics_off + --weights live, same flags):
-micromamba run -n metamaterials python -m src.sample \
-    --checkpoint runs/final_v1f_physics_on/ckpt.pt \
-    --targets data/targets_synthetic.csv \
-    --train-config configs/train_baseline_v1f.yaml \
-    --weights ema-0.9995 --n-per-target 5 --seed 0 \
-    --out-dir outputs/final_acceptance_v1f/v1f_physics_on_synthetic_k5
-micromamba run -n metamaterials python -m src.evaluate \
-    --samples-dir outputs/final_acceptance_v1f/v1f_physics_on_synthetic_k5 \
-    --out-dir outputs/final_acceptance_v1f/evaluate_v1f_physics_on_synthetic_k5
-micromamba run -n metamaterials python scripts/errorbar_k5_summary.py \
-    --eval-on  outputs/final_acceptance_v1f/evaluate_v1f_physics_on_synthetic_k5 \
-    --eval-off outputs/final_acceptance_v1f/evaluate_v1f_physics_off_synthetic_k5 \
-    --label-on v1f_physics_on --label-off v1f_physics_off \
-    --out-dir outputs/final_acceptance_v1f/errorbar_k5
+    --model-config configs/model_baseline.yaml \
+    --run-dir runs/v1f_physics_off --physics-ablation
 ```
 
-Derived-dataset recipe (no FEA re-solve — labels are copied bit-for-bit):
+`data/targets_validation_v1f_90.csv` is the fixed validation target set used for the recorded
+V1f EMA selection. Rebuild a different deterministic target set from the validation split with:
 
 ```bash
-micromamba run -n metamaterials python scripts/derive_corrected_dataset.py --help
+micromamba run -n metamaterials python -m src.data.build_validation_targets \
+    --dataset data/v1f/dataset_val.h5 --n-targets 90 --seed 0 \
+    --out data/targets_validation_v1f_90_generated.csv
 ```
 
-Results land in `outputs/final_acceptance/` (V1) and `outputs/final_acceptance_v1f/` (V1f); the
-cite-maps are `outputs/final_acceptance/README.md` and `outputs/final_acceptance_v1f/README.md`.
-Full tables and caveats: `PROJECT.md` §8.
+For each arm, sample every configured EMA choice against the **same** validation CSV with
+`--n-per-target 5`; pass the V1f training config so the sampler uses the matching normalization.
+This loop samples all choices for both arms, using a distinct output directory for every choice:
+
+```bash
+for arm in physics_on physics_off; do
+  for weight in live ema-0.999 ema-0.9995 ema-0.9999; do
+    micromamba run -n metamaterials python -m src.sample \
+      --checkpoint "runs/v1f_${arm}/ckpt.pt" \
+      --targets data/targets_validation_v1f_90.csv \
+      --train-config configs/train_baseline_v1f.yaml \
+      --weights "$weight" --n-per-target 5 --seed 0 \
+      --out-dir "outputs/ema_validation_v1f/${arm}/${weight}"
+  done
+done
+
+micromamba run -n metamaterials python scripts/select_ema_weights.py \
+  --arm v1f_physics_on --targets data/targets_validation_v1f_90.csv \
+  --n-per-target 5 \
+  --sample-dir live=outputs/ema_validation_v1f/physics_on/live \
+  --sample-dir ema-0.999=outputs/ema_validation_v1f/physics_on/ema-0.999 \
+  --sample-dir ema-0.9995=outputs/ema_validation_v1f/physics_on/ema-0.9995 \
+  --sample-dir ema-0.9999=outputs/ema_validation_v1f/physics_on/ema-0.9999 \
+  --out outputs/ema_validation_v1f/v1f_physics_on_weights.json
+
+micromamba run -n metamaterials python scripts/select_ema_weights.py \
+  --arm v1f_physics_off --targets data/targets_validation_v1f_90.csv \
+  --n-per-target 5 \
+  --sample-dir live=outputs/ema_validation_v1f/physics_off/live \
+  --sample-dir ema-0.999=outputs/ema_validation_v1f/physics_off/ema-0.999 \
+  --sample-dir ema-0.9995=outputs/ema_validation_v1f/physics_off/ema-0.9995 \
+  --sample-dir ema-0.9999=outputs/ema_validation_v1f/physics_off/ema-0.9999 \
+  --out outputs/ema_validation_v1f/v1f_physics_off_weights.json
+```
+
+The selector checks that every weight has the full same set of target/draw filenames before
+applying the predeclared validity tie-break. Never select a weight from held-out or off-manifold
+evaluation results.
+
+Evaluate each selected checkpoint on the fixed held-out and off-manifold sets. The loop reads the
+weight selected from validation and runs FEA once per output directory:
+
+```bash
+for arm in physics_on physics_off; do
+  weight_file="outputs/ema_validation_v1f/v1f_${arm}_weights.json"
+  weight="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["selected_weight"])' "$weight_file")"
+  for spec in "held-out:data/targets_test_50.csv" \
+              "off-manifold:data/targets_synthetic.csv"; do
+    split="${spec%%:*}"
+    targets="${spec#*:}"
+    samples="outputs/final_acceptance_v1f/${arm}/${split}"
+    micromamba run -n metamaterials python -m src.sample \
+      --checkpoint "runs/v1f_${arm}/ckpt.pt" --targets "$targets" \
+      --train-config configs/train_baseline_v1f.yaml --weights "$weight" \
+      --seed 0 --out-dir "$samples"
+    micromamba run -n metamaterials python -m src.evaluate \
+      --samples-dir "$samples" --out-dir "outputs/final_acceptance_v1f/evaluate_${arm}_${split}"
+  done
+done
+```
+
+Each evaluation writes per-sample FEA results and a summary report. Run the STL export after
+evaluation, using the corresponding sample directory. Full interpretation and caveats are in
+`PROJECT.md` Section 8; the recorded artifacts are indexed in `outputs/README.md`.
 
 ---
 

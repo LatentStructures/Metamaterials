@@ -1,12 +1,11 @@
-# Ignore rules for the metamaterial diffusion baseline (ROADMAP.md section 5).
+# Ignore rules for the metamaterials repository.
 #
 # Generated binaries (datasets, checkpoints, run artifacts) are not committed;
-# the Parquet/CSV manifests and dataset card stay in git to reproduce a run.
-#
+# manifests, CSV target sets, data cards and cited text/JSON reports stay in git.
 # Keep comments on their own line: git does not support inline comments, so any
 # "#..." after a pattern becomes part of that pattern.
 
-# --- Generated datasets (keep the manifests, drop the binary payload) ---
+# --- Generated datasets (keep manifests, drop binary payload) ---
 data/*
 !data/*.csv
 !data/*.parquet
@@ -28,16 +27,22 @@ data/checkpoints/
 !tests/fixtures/
 !tests/fixtures/*.npz
 
-# --- Training and evaluation artifacts ---
+# --- Local journals, checkpoints and training/evaluation artifacts ---
 runs/
-outputs/
 wandb/
 *.pt
 *.ckpt
+*.sqlite
+*.sqlite3
+*.jsonl
+*.ckpt.json.gz
 events.out.tfevents.*
 
-# --- Selectively tracked results (override the blanket `outputs/` rule above) ---
-# Track only headline legacy results + stale evidence report; keep experiments/audits local.
+# --- Selectively tracked results (override the blanket `outputs/` rule) ---
+# outputs/README.md is the cite map; tracked legacy baseline result packs live
+# in acceptance_30k/, ablation_30k/, synthetic_30k/ and evaluate/ (stale bug
+# evidence). Cited workstation evidence JSON/TXT summaries stay trackable;
+# local scratch/profiling/diagnostic run directories are ignored below.
 # A file cannot be re-included while an ancestor is excluded, so un-ignore the
 # `outputs/` dir first, then re-include per file type (later rules win).
 !outputs/
@@ -47,31 +52,41 @@ outputs/*
 !outputs/ablation_30k/
 !outputs/synthetic_30k/
 !outputs/evaluate/
-outputs/samples/
-outputs/diag/
-outputs/final_acceptance/
-outputs/final_acceptance_v1f/
-outputs/ema_validation/
-outputs/filter_timing/
-outputs/audit/
-outputs/acceptance_30k/evidence/
-outputs/audit_clamp*/
-outputs/audit_sampling_batch/
-outputs/*_profile*
-outputs/fea_profile.json
-outputs/training_profile.*
-outputs/physics_precision.json
-outputs/physics_proxy_sanity.json
-outputs/data_generated_validity.json
-outputs/audit_clamp_summary.json
 
-# Do NOT use `!outputs/<dir>/**`: it re-includes every type, leaking the `.npy`
+# Do NOT use `!outputs/<dir>/**`: it re-includes every type, leaking `.npy`
 # grids back in. Un-ignore per type instead so the `*.npy` rule above holds.
 !outputs/**/*.stl
 !outputs/**/*.png
 !outputs/**/*.csv
 !outputs/**/*.json
 !outputs/**/*.md
+!outputs/training_profile.txt
+
+# Local-only run directories and scratch profiles (override the type rules
+# above; placed last so they actually win).
+outputs/samples/
+outputs/diag/
+outputs/final_acceptance/
+outputs/final_acceptance_v1f/
+outputs/ema_validation/
+outputs/ema_validation_v1f/
+outputs/filter_timing/
+outputs/audit/
+outputs/audit_clamp*/
+outputs/audit_sampling_batch/
+outputs/review/
+outputs/golden_*/
+outputs/phase0_*/
+outputs/_scratch/
+
+# --- Internal working notes ---
+# hand-off.md is an internal execution handoff, not a tracked repository doc.
+/hand-off.md
+
+# --- Figures (keep PNGs tracked; ignore regenerable vector exports) ---
+*.pdf
+*.svg
+!figures/**/*.png
 
 # --- Local environments (repo-local micromamba prefix; see README) ---
 .mamba/
@@ -107,4 +122,12 @@ Thumbs.db
 *.swp
 .idea/
 .vscode/
-scripts/
+
+# --- Scripts ---
+# Keep the corrected-dataset recipe and EMA selector (plus the duplicate
+# summary helper) tracked. One-off and retired helpers live in baseline/.
+/scripts/
+/scripts/*
+!/scripts/derive_corrected_dataset.py
+!/scripts/select_ema_weights.py
+!/scripts/dup_summary.py

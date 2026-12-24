@@ -1,0 +1,164 @@
+# Local slender-limit scaling diagnostic, not qualified production evidence.
+resolution: 64
+master_seed: 20261108
+active_families:
+- cubic_strut
+- bcc_strut
+- gyroid
+- schwarz_p
+- diamond_nodal
+floor_cells: 2000
+ceiling_cells: 10000
+target_cells: null
+eps_open: 0.04
+hs_slack: null
+include_nu: null
+base_material:
+  E: 1.0
+  nu: 0.3
+solver:
+  relative_tolerance: 1.0e-08
+  max_iterations: 5000
+  near_tolerance_factor: 10
+  workers: 4
+  threads_per_worker: 1
+  reduction_order: fixed
+cross_check:
+  void_ratio: 1.0e-06
+  sensitivity_void_ratio: 1.0e-08
+  relative_tolerance: 1.0e-08
+  max_iterations: 5000
+  different_discretisation_error: 0.05
+  minimum_cells: 5
+labels:
+  sym_tol: 1.0e-06
+  lambda_min: 1.0e-06
+  voigt_tol: 1.0e-06
+  cubic_residual_max: 0.02
+  cubic_invariant_residual_max: 0.02
+  scalar_relative_tol: 1.0e-09
+  property_relative_tol: 0.001
+  property_density_tol: 0.001
+hs_slack_clamp:
+- 0.01
+- 0.05
+tau_nd: 0.02
+evaluation:
+  threshold: 0.5
+  hard_fraction: 0.25
+  bootstrap_replicates: 2000
+  leakage_relative_E: 0.02
+  leakage_density: 0.01
+  translation_actions: null
+benchmarks:
+  laminate: {fraction: 0.5, phase_scale: 0.5, tolerance: 1.0e-6}
+  cube_tolerance: 1.0e-06
+  cubic_tolerance: 1.0e-06
+  bcc_exponent_tolerance: 0.2
+  scaling_analytic_relative_tolerance: 0.25 # draft finite-density benchmark tolerance
+  refinement_cells: 5
+  scaling_cells_per_family: 5
+  refinement_warning: 0.05
+  scaling_densities:
+  - 0.025
+  - 0.04
+  - 0.06
+  - 0.08
+  - 0.1
+  symmetry_density: 0.3
+random_field:
+  max_frequency: 3
+  mode_count: 12
+  translations:
+  - - 0
+    - 0
+    - 0
+families:
+- cubic_strut
+- bcc_strut
+- gyroid
+- schwarz_p
+- diamond_nodal
+capacity: null
+capacity_by_bin: null
+supported_bins: null
+five_family_converged_capacity: null
+release_id: golden-v1.2
+pre_release: true
+local_smoke: true
+phase0_evidence:
+  report_path: outputs/phase0_local.CSbrgs/phase0_report.json
+  sha256: dcc9c65216bf69e5dc7251b4ff3353ffce6c7c889cb7c3dce5d47daabf7c6a69
+  converged: false
+  candidate_counts:
+  - 100
+  - 200
+  - 400
+  - 800
+  - 1600
+  - 3200
+observed_capacity:
+  bcc_strut: 92
+  cubic_strut: 97
+  diamond_nodal: 157
+  gyroid: 619
+  schwarz_p: 595
+observed_by_bin:
+  bcc_strut:
+    '0': 5
+    '1': 4
+    '2': 9
+    '3': 6
+    '4': 10
+    '5': 11
+    '6': 6
+    '7': 13
+    '8': 17
+    '9': 11
+  cubic_strut:
+    '0': 6
+    '1': 8
+    '2': 6
+    '3': 8
+    '4': 9
+    '5': 10
+    '6': 13
+    '7': 12
+    '8': 9
+    '9': 16
+  diamond_nodal:
+    '0': 1
+    '1': 12
+    '2': 19
+    '3': 19
+    '4': 18
+    '5': 17
+    '6': 22
+    '7': 13
+    '8': 15
+    '9': 21
+  gyroid:
+    '0': 16
+    '1': 42
+    '2': 81
+    '3': 80
+    '4': 84
+    '5': 75
+    '6': 64
+    '7': 61
+    '8': 59
+    '9': 57
+  schwarz_p:
+    '0': 21
+    '1': 69
+    '2': 80
+    '3': 83
+    '4': 81
+    '5': 61
+    '6': 58
+    '7': 59
+    '8': 45
+    '9': 38
+pilot:
+  recipes_per_bin: 1
+  solves_per_family: 1

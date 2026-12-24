@@ -1,5 +1,5 @@
-# Lint rule set for the repo-wide gate: `ruff check src tests`
-# (AGENTS.md). Pinned explicitly so the gate does not drift with ruff's
+# Lint rule set for the repo-wide gate: `ruff check src tests scripts`
+# (CI and AGENTS.md). Pinned explicitly so the gate does not drift with ruff's
 # default set across versions.
 target-version = "py311"
 line-length = 88
