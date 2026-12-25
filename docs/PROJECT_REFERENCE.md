@@ -889,6 +889,8 @@ An important result of the dry run is that the 10,000-replicate runtime projecti
 
 ### 15.3 Current readiness, interpreted accurately
 
+**Golden v1.2 status.** Local Phase 0–2 diagnostics are complete. Phase 3 production requires qualified server evidence and a verified configuration freeze. See the [Phase 3 entry checklist](../PROGRESS.md#before-starting-phase-3).
+
 Local implementation and bounded numerical verification work through Phase 2 is complete within the authorized audit. This includes substantial real FEA checks and successful end-to-end staging export of actual computed labels. The active implementation is ready to undergo a qualified server campaign.
 
 Scientific production readiness requires additional measured evidence because the 16,000-attempt Phase 0 campaign was unsaturated and predates geometry-stream corrections. The 50-recipe pilot and ten-cell staging audit verify an explicitly local diagnostic configuration. All required representative numerical comparisons, 20-cell refinement and the real 200-attempt dry run need to be performed with qualified capacity and the actual server-bound environment. Phase 3 production and release readiness additionally require all remaining gate implementation/review and executed audit evidence. The final data release and new generative model have yet to be produced. These distinctions preserve the scientific validity of the results already achieved.

@@ -126,7 +126,6 @@ Thumbs.db
 # --- Scripts ---
 # Keep the corrected-dataset recipe and EMA selector (plus the duplicate
 # summary helper) tracked. One-off and retired helpers live in baseline/.
-/scripts/
 /scripts/*
 !/scripts/derive_corrected_dataset.py
 !/scripts/select_ema_weights.py

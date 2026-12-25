@@ -1,7 +1,6 @@
 # Project Overview
 
-An easy-to-read tour of this repository. For the binding spec, scope tags, and acceptance criteria,
-read `ROADMAP.md`; this file only explains *what* the project is and *how* the code fits together.
+**Golden v1.2 status.** Local Phase 0–2 diagnostics are complete. Phase 3 production requires qualified server evidence and a verified configuration freeze. See the [Phase 3 entry checklist](PROGRESS.md#before-starting-phase-3). [ROADMAP.md](ROADMAP.md) covers the baseline and [DATASET_SCOPE.md](DATASET_SCOPE.md) governs the replacement dataset.
 
 ## 1. What is this project?
 

@@ -1,6 +1,6 @@
 # Roadmap: Physics-Informed Generative AI for Inverse Design of Synthesizable Functional Metamaterials
 
-> For the replacement dataset, follow `DATASET_SCOPE.md` and `BASELINE.md`. The local Phase 0 geometry diagnostic is closed under DL-6; the approved current path is a smaller provisional pilot. See `PROGRESS.md` and `hand-off.md` for v1.2 phases and deferred execution. Qualified release convergence remains outstanding.
+> **Golden v1.2 status.** Local Phase 0–2 diagnostics are complete. Phase 3 production requires qualified server evidence and a verified configuration freeze. See the [Phase 3 entry checklist](PROGRESS.md#before-starting-phase-3). [DATASET_SCOPE.md](DATASET_SCOPE.md) governs replacement dataset decisions.
 
 ## Baseline Phase
 

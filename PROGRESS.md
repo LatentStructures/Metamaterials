@@ -1,6 +1,28 @@
 # Golden dataset v1.2 — progress
 
-**Status as of 2026-12-22.** The 64³ local dataset workflow is operational through diagnostic export, readback and replay. The local Phase 0 diagnostic is closed under DL-6. The final report is complete. The remaining qualified capacity, full pilot and numerical qualification campaigns belong on the server.
+**2026-12-25 — Local checks complete. Phase 3 production is blocked.** The 64³
+diagnostic workflow passed export, readback and replay. DL-6 closes the local Phase 0
+diagnostic. The [readiness checklist](docs/PHASE0_2_DIAGNOSTICS.md#readiness-checklist-and-remaining-qualified-exit)
+lists no further workstation experiments before production.
+
+## Before starting Phase 3
+
+- **Repository handoff.** [CI failed during test collection](https://github.com/LatentStructures/Metamaterials/actions/runs/51824350385)
+  because the checkout lacked `derive_corrected_dataset`. Include the updated `.gitignore`
+  and all three scripts (`scripts/derive_corrected_dataset.py`, `scripts/dup_summary.py`,
+  `scripts/select_ema_weights.py`) in the same commit. Verify CI on that revision.
+  Local Ruff and all nine corrected-dataset tests passed.
+- **Phase 0.** Establish converged capacity with the corrected implementation, calibrate
+  `eps_open` and record the family shortlist. The earlier probe is provisional.
+- **Phases 1–2.** Complete the qualified pilot, independent solver and both FFT contrast
+  comparisons, scaling disclosure, mesh refinement and period checks. Resolve family
+  inclusion, supported bins, `hs_slack`, the Poisson-ratio decision and target size.
+- **Phase 2 exit.** Verify the 200-attempt dry run and replay, project runtime and freeze
+  the production configuration against the qualifying reports. Follow the
+  [server runbook](docs/SERVER_QUALIFICATION.md) for these qualification steps.
+
+Model adaptation and benchmark development belong to the later inverse-design study.
+They can proceed independently of the Phase 3 production decision.
 
 The binding phase definitions and scientific acceptance criteria are in [DATASET_SCOPE.md](DATASET_SCOPE.md), Sections 9–11 and 14. See [hand-off.md](hand-off.md) for execution commands and [Phase 0–2 diagnostics](docs/PHASE0_2_DIAGNOSTICS.md) for Phase 0 acceptance criteria.
 
