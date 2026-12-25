@@ -1,5 +1,7 @@
 # Documentation map
 
+**Golden v1.2 status.** Local Phase 0–2 diagnostics are complete. Phase 3 production requires qualified server evidence and a verified configuration freeze. See the [Phase 3 entry checklist](../PROGRESS.md#before-starting-phase-3).
+
 This page says which Markdown documents are current, which are historical, and which one wins when
 two of them disagree. Read this before trusting any other `.md` file. Active documents live at the
 repository root or under `docs/`; retired scripts with reference value live under `baseline/`.

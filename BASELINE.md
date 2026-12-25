@@ -1,5 +1,7 @@
 # Golden Dataset and Baseline Plan
 
+**Golden v1.2 status.** Local Phase 0–2 diagnostics are complete. Phase 3 production requires qualified server evidence and a verified configuration freeze. See the [Phase 3 entry checklist](PROGRESS.md#before-starting-phase-3).
+
 > **Dataset-scope update (2026-11-08):** `DATASET_SCOPE.md` is the adopted specification for
 > the replacement dataset and takes precedence over conflicting dataset-specific values in this
 > plan. Existing datasets, derived datasets, checkpoints, and runs are historical controls only;

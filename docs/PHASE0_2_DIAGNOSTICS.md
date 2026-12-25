@@ -307,6 +307,8 @@ environment lock are captured in the run directory.
 
 ### Readiness checklist and remaining qualified exit
 
+**Golden v1.2 status.** Local Phase 0–2 diagnostics are complete. Phase 3 production requires qualified server evidence and a verified configuration freeze. See the [Phase 3 entry checklist](../PROGRESS.md#before-starting-phase-3).
+
 - [x] Local cube, symmetry, geometry/label pilot, production-style journal, replay, and ten-cell export/readback.
 - [x] Independent same-discretization check on two real 64³ cells and analytic truss references.
 - [x] Correct directional observables and bounded slender-limit study; DL-9 replaces strict asymptotic acceptance with exact laminate verification while retaining disclosed scaling diagnostics.
