@@ -1,0 +1,72 @@
+{
+  "generated_by": "python -m src.evidence",
+  "inputs": {
+    "samples_dir": "outputs/acceptance_30k/samples_live",
+    "eval_dir": "outputs/acceptance_30k/evaluate_live",
+    "dataset": "data/dataset_test.h5",
+    "export_dir": "outputs/acceptance_30k/export_final"
+  },
+  "n_targets": 50,
+  "validity": {
+    "valid": 46,
+    "rate": 0.92,
+    "source": "outputs/acceptance_30k/evaluate_live/per_sample.csv",
+    "report": "outputs/acceptance_30k/evaluate_live/report.json"
+  },
+  "fea_failures": 0,
+  "reference_match": {
+    "dataset": "data/dataset_test.h5",
+    "n_exact": 50,
+    "max_match_dist": 0.01,
+    "mean_distance": 0.0,
+    "max_distance": 0.0
+  },
+  "selected": {
+    "file": "sample_t16_s00.npy",
+    "requested": {
+      "E": 0.030371517,
+      "relative_density": 0.16748047,
+      "nu": 0.31306124
+    },
+    "fea_verified": {
+      "E": 0.0303571606019599,
+      "relative_density": 0.16827392578125,
+      "nu": 0.3125407883712088
+    },
+    "abs_rel_err": {
+      "E": 0.00047269282071425576,
+      "relative_density": 0.004737601830529898,
+      "nu": 0.0016624594880899936
+    },
+    "valid": true,
+    "reason": "ok",
+    "reference_cell": {
+      "index": 172,
+      "distance": 0.0,
+      "exact": true
+    },
+    "stl": {
+      "stl": "outputs/acceptance_30k/export_final/sample_t16_s00.stl",
+      "is_watertight": true,
+      "euler_characteristic": -8,
+      "vertices": 5606,
+      "faces": 11228
+    }
+  },
+  "stl_export": {
+    "top_n": 5,
+    "tiles": 1,
+    "requested": 5,
+    "exported": 5,
+    "watertight": 5,
+    "failed": 0,
+    "watertightness_expected": "a single periodic cell is open wherever solid crosses a cell face, so non-watertight files are inherent to --tiles 1; use --tiles 2 for a closed, printable block (ROADMAP 4.7)"
+  },
+  "missing_grids": [],
+  "images": {
+    "reference_vs_generated": "reference_vs_generated.png",
+    "selected_pair": "selected_pair.png",
+    "selected_candidate_3d": "selected_candidate_3d.png",
+    "export_montage": "export_montage.png"
+  }
+}

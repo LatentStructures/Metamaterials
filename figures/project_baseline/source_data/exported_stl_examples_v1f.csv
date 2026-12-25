@@ -1,0 +1,6 @@
+stl,sample,valid,watertight,target_E,E_eff,target_rho,achieved_rho,target_nu,nu_eff
+outputs/final_acceptance_v1f/export_v1f_physics_off/sample_t03_s00.stl,sample_t03_s00,True,True,0.31707048,0.3176660843873128,0.55371094,0.554962158203125,0.26528564,0.265286575229305
+outputs/final_acceptance_v1f/export_v1f_physics_off/sample_t06_s00.stl,sample_t06_s00,True,True,0.28291753,0.2830266188561417,0.5151367,0.515594482421875,0.2668798,0.2668251379501968
+outputs/final_acceptance_v1f/export_v1f_physics_off/sample_t35_s00.stl,sample_t35_s00,True,True,0.28868246,0.2886341664606515,0.5229492,0.522003173828125,0.26693994,0.2664848794551621
+outputs/final_acceptance_v1f/export_v1f_physics_off/sample_t37_s00.stl,sample_t37_s00,True,True,0.14325735,0.1430563735830013,0.40161133,0.39385986328125,0.2741791,0.2690681266947386
+outputs/final_acceptance_v1f/export_v1f_physics_off/sample_t43_s00.stl,sample_t43_s00,True,True,0.17904116,0.1787977624067549,0.49291992,0.49365234375,0.22151645,0.2215700988314725

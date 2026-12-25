@@ -1,12 +1,21 @@
-# Second-seed robustness run (open item in ROADMAP.md §8.4).
-# Identical to configs/train_baseline.yaml except the seed: the named robustness
-# check on the λ₁=0 ablation finding is to repeat BOTH arms at a second seed
-# (~5 h total GPU) and re-evaluate on the same target sets. Do not add other
-# differences — a changed hyperparameter would confound the seed comparison.
+# Phase 2 training run config for the CORRECTED dataset (data/v1f/).
+#
+# Identical to configs/train_baseline.yaml except for the data file: the
+# corrected dataset drops the 296 rows that fail the synthesizability filter
+# and evens out the rasterization duplication inside every (split, family)
+# cell. Row count, split sizes, family balance, conditioning order, seed,
+# optimizer, EMA and the physics loss are unchanged, so a v1f run is directly
+# comparable to the v1 run it is matched against.
+#
+# Derived by scripts/derive_corrected_dataset.py -- zero FEA: the FEA labels
+# are copied bit-for-bit from the v1 checkpoint.
+# Phase 2 training run config (ROADMAP.md Phase 2, Section 4.5; Section 5).
+# No hyperparameters are hardcoded in scripts — this file is the source.
 seed: 1
 data:
-  hdf5: data/dataset_train.h5
+  hdf5: data/v1f/dataset_train.h5
   min_samples: 1600                              # at least the 80% train share of 2,000 valid cells
+                                                 # (v1f train split: 1,920 rows / 604 unique grids)
   conditioning_order: [E, relative_density, nu]   # must match manifest + HDF5 /conditioning_vector (Phase 1, Section 3.4)
   augmentation: true                              # random proper rotation per sample (the 24 cube rotations; no mirrors, Section 3.4)
 optimizer:
@@ -18,13 +27,16 @@ optimizer:
   grad_clip: 1.0                                 # global-norm clip; bounds the Option-B physics-gradient
                                                  # spikes (pre-clip norms ~1,577 early, up to 4,229 over
                                                  # iters 20k-30k) that otherwise
-                                                 # destabilize training post-warmup
+                                                 # destabilize training post-warmup -- validated by the
+                                                 # 5k-step overfit A/B/C ladder (lambda=0.05+clip matches
+                                                 # lambda=0 convergence and generation; lambda reduction
+                                                 # alone does not)
 ema:
   enabled: true
   decay: 0.9999                                  # Primary legacy-compatible EMA choice. The old
                                                  # single-decay run gave 14% validity vs 92% live;
-                                                  # the current run tracks all three listed decays with
-                                                  # warmup and must evaluate them before selecting one.
+                                                 # the current run tracks all three listed decays with
+                                                 # warmup and must evaluate them before selecting one.
   decays: [0.999, 0.9995, 0.9999]                # track candidate horizons for post-run validation
 batch_size: 32                                   # 32³ at batch 32 fits the 8 GB training GPU (RTX 4060,
                                                   # validated by the 30k run); reduce on smaller cards

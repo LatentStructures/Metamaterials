@@ -1,5 +1,7 @@
 # Dataset data card
 
+> Historical V1 dataset card (32³). The v1.2 replacement dataset and provisional pilot are tracked in [PROGRESS.md](../PROGRESS.md). No qualified golden dataset has been generated.
+
 - **resolution**: 32
 - **families**: cubic_strut, octet_truss, gyroid
 - **seed**: 0
@@ -55,7 +57,7 @@
 - unique voxel grids: 1,023 of 2,400 rows (cubic 515/800, gyroid 368/800,
   octet 140/800). Duplicate rows are byte-identical grids with identical
   labels — loss re-weightings, not label noise — and none span more than one
-  split. Full analysis: `FINDINGS.md` §3.1.
+  split. Full analysis: `docs/PROJECT_REFERENCE.md` §8.7 (duplicates).
 
 ## Corrected copy: `data/v1f/`
 A derived, gate-only-corrected copy of this dataset drops the 296

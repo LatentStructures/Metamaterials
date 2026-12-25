@@ -1,0 +1,338 @@
+[
+  {
+    "family": "cubic_strut",
+    "rho": 0.087890625,
+    "voxel_path": "data/checkpoints/vox/vox_00425.npy",
+    "C6_trace": 0.11317987898190482,
+    "profile": {
+      "load_cases": [
+        {
+          "case": 0,
+          "assemble_rhs_s": 0.011364415999196353,
+          "cg_s": 1.6256554659994435,
+          "cg_iterations": 380,
+          "integrate_stress_s": 0.08164395499989041
+        },
+        {
+          "case": 1,
+          "assemble_rhs_s": 0.012065771999914432,
+          "cg_s": 1.6264075729995966,
+          "cg_iterations": 380,
+          "integrate_stress_s": 0.07055828999909863
+        },
+        {
+          "case": 2,
+          "assemble_rhs_s": 0.011570859998755623,
+          "cg_s": 1.8117341439992742,
+          "cg_iterations": 380,
+          "integrate_stress_s": 0.07841826099866012
+        },
+        {
+          "case": 3,
+          "assemble_rhs_s": 0.011432442001023446,
+          "cg_s": 2.970055064000917,
+          "cg_iterations": 413,
+          "integrate_stress_s": 0.07340612100051658
+        },
+        {
+          "case": 4,
+          "assemble_rhs_s": 0.011349807000442524,
+          "cg_s": 3.1185051089996705,
+          "cg_iterations": 413,
+          "integrate_stress_s": 0.07910578399969381
+        },
+        {
+          "case": 5,
+          "assemble_rhs_s": 0.011702325000442215,
+          "cg_s": 3.1939744869996503,
+          "cg_iterations": 413,
+          "integrate_stress_s": 0.07088449299953936
+        }
+      ],
+      "material_assignment_s": 0.0004796449993591523,
+      "assemble_matrix_s": 0.10889387099996384,
+      "condense_s": 0.09062562200051616,
+      "total_s": 15.074017390001245
+    }
+  },
+  {
+    "family": "cubic_strut",
+    "rho": 0.61181640625,
+    "voxel_path": "data/checkpoints/vox/vox_00126.npy",
+    "C6_trace": 1.4483814060993507,
+    "profile": {
+      "load_cases": [
+        {
+          "case": 0,
+          "assemble_rhs_s": 0.011378401999536436,
+          "cg_s": 1.7660436389996903,
+          "cg_iterations": 348,
+          "integrate_stress_s": 0.07019251100064139
+        },
+        {
+          "case": 1,
+          "assemble_rhs_s": 0.011598020999372238,
+          "cg_s": 1.9711990139985573,
+          "cg_iterations": 348,
+          "integrate_stress_s": 0.06984983099937381
+        },
+        {
+          "case": 2,
+          "assemble_rhs_s": 0.011369225998350885,
+          "cg_s": 1.9462181999988388,
+          "cg_iterations": 348,
+          "integrate_stress_s": 0.07787035699948319
+        },
+        {
+          "case": 3,
+          "assemble_rhs_s": 0.011657733000902226,
+          "cg_s": 2.2908610840004258,
+          "cg_iterations": 372,
+          "integrate_stress_s": 0.06930687199928798
+        },
+        {
+          "case": 4,
+          "assemble_rhs_s": 0.011245073999816668,
+          "cg_s": 2.1795484340000257,
+          "cg_iterations": 372,
+          "integrate_stress_s": 0.07457480400080385
+        },
+        {
+          "case": 5,
+          "assemble_rhs_s": 0.011905727000339539,
+          "cg_s": 2.2920259419988724,
+          "cg_iterations": 372,
+          "integrate_stress_s": 0.07071605499913858
+        }
+      ],
+      "material_assignment_s": 0.0005857910000486299,
+      "assemble_matrix_s": 0.10894789499980106,
+      "condense_s": 0.08893231200090668,
+      "total_s": 13.150329092999527
+    }
+  },
+  {
+    "family": "gyroid",
+    "rho": 0.09521484375,
+    "voxel_path": "data/checkpoints/vox/vox_02132.npy",
+    "C6_trace": 0.1611273095752638,
+    "profile": {
+      "load_cases": [
+        {
+          "case": 0,
+          "assemble_rhs_s": 0.01131187300052261,
+          "cg_s": 1.74193824699978,
+          "cg_iterations": 289,
+          "integrate_stress_s": 0.07800868499907665
+        },
+        {
+          "case": 1,
+          "assemble_rhs_s": 0.011370439999154769,
+          "cg_s": 2.314613589000146,
+          "cg_iterations": 289,
+          "integrate_stress_s": 0.0752253999999084
+        },
+        {
+          "case": 2,
+          "assemble_rhs_s": 0.01135283500116202,
+          "cg_s": 2.3361119759993016,
+          "cg_iterations": 289,
+          "integrate_stress_s": 0.06949635799901444
+        },
+        {
+          "case": 3,
+          "assemble_rhs_s": 0.011268388998360024,
+          "cg_s": 2.4827743389996613,
+          "cg_iterations": 334,
+          "integrate_stress_s": 0.0699185640005453
+        },
+        {
+          "case": 4,
+          "assemble_rhs_s": 0.011344648000886082,
+          "cg_s": 2.356048040999667,
+          "cg_iterations": 334,
+          "integrate_stress_s": 0.07009988599929784
+        },
+        {
+          "case": 5,
+          "assemble_rhs_s": 0.011411952000344172,
+          "cg_s": 2.281576634000885,
+          "cg_iterations": 334,
+          "integrate_stress_s": 0.07041654500062577
+        }
+      ],
+      "material_assignment_s": 0.0006276050007727463,
+      "assemble_matrix_s": 0.10838192399933178,
+      "condense_s": 0.08880798300015158,
+      "total_s": 14.216868929999691
+    }
+  },
+  {
+    "family": "gyroid",
+    "rho": 0.6142578125,
+    "voxel_path": "data/checkpoints/vox/vox_01964.npy",
+    "C6_trace": 1.8437715132609283,
+    "profile": {
+      "load_cases": [
+        {
+          "case": 0,
+          "assemble_rhs_s": 0.011490356000649626,
+          "cg_s": 2.529351245999351,
+          "cg_iterations": 410,
+          "integrate_stress_s": 0.08059222900010354
+        },
+        {
+          "case": 1,
+          "assemble_rhs_s": 0.01158473399846116,
+          "cg_s": 2.066083568000977,
+          "cg_iterations": 410,
+          "integrate_stress_s": 0.06991866099997424
+        },
+        {
+          "case": 2,
+          "assemble_rhs_s": 0.011446517000877066,
+          "cg_s": 1.6247757460005232,
+          "cg_iterations": 410,
+          "integrate_stress_s": 0.0707205589988007
+        },
+        {
+          "case": 3,
+          "assemble_rhs_s": 0.011370557998816366,
+          "cg_s": 1.7913950399997702,
+          "cg_iterations": 428,
+          "integrate_stress_s": 0.07538602400018135
+        },
+        {
+          "case": 4,
+          "assemble_rhs_s": 0.011811948999820743,
+          "cg_s": 1.6806908569997177,
+          "cg_iterations": 428,
+          "integrate_stress_s": 0.0701334110017342
+        },
+        {
+          "case": 5,
+          "assemble_rhs_s": 0.011272880999968038,
+          "cg_s": 1.7226710340000864,
+          "cg_iterations": 428,
+          "integrate_stress_s": 0.06958644600126718
+        }
+      ],
+      "material_assignment_s": 0.0006535349984915229,
+      "assemble_matrix_s": 0.10870006500044838,
+      "condense_s": 0.08734614900095039,
+      "total_s": 12.121420614999806
+    }
+  },
+  {
+    "family": "octet_truss",
+    "rho": 0.119140625,
+    "voxel_path": "data/checkpoints/vox/vox_00839.npy",
+    "C6_trace": 0.13355160860189597,
+    "profile": {
+      "load_cases": [
+        {
+          "case": 0,
+          "assemble_rhs_s": 0.011221047998333233,
+          "cg_s": 4.059329824000088,
+          "cg_iterations": 627,
+          "integrate_stress_s": 0.08951740900010918
+        },
+        {
+          "case": 1,
+          "assemble_rhs_s": 0.01210403700133611,
+          "cg_s": 4.9585923480008205,
+          "cg_iterations": 627,
+          "integrate_stress_s": 0.07054583200078923
+        },
+        {
+          "case": 2,
+          "assemble_rhs_s": 0.011386244001187151,
+          "cg_s": 4.666666437000458,
+          "cg_iterations": 627,
+          "integrate_stress_s": 0.07105938899985631
+        },
+        {
+          "case": 3,
+          "assemble_rhs_s": 0.011327774998790119,
+          "cg_s": 4.8681632690004335,
+          "cg_iterations": 636,
+          "integrate_stress_s": 0.07972617799896398
+        },
+        {
+          "case": 4,
+          "assemble_rhs_s": 0.011852710998937255,
+          "cg_s": 5.1497429800001555,
+          "cg_iterations": 635,
+          "integrate_stress_s": 0.08429635600077745
+        },
+        {
+          "case": 5,
+          "assemble_rhs_s": 0.01199298500068835,
+          "cg_s": 4.8132166790001065,
+          "cg_iterations": 636,
+          "integrate_stress_s": 0.07740994699997827
+        }
+      ],
+      "material_assignment_s": 0.0006201489995873999,
+      "assemble_matrix_s": 0.10856330200113007,
+      "condense_s": 0.08919262900053582,
+      "total_s": 29.26082436100114
+    }
+  },
+  {
+    "family": "octet_truss",
+    "rho": 0.6083984375,
+    "voxel_path": "data/checkpoints/vox/vox_01107.npy",
+    "C6_trace": 1.657790797649278,
+    "profile": {
+      "load_cases": [
+        {
+          "case": 0,
+          "assemble_rhs_s": 0.011545454000952304,
+          "cg_s": 2.02302858999974,
+          "cg_iterations": 379,
+          "integrate_stress_s": 0.07045463800022844
+        },
+        {
+          "case": 1,
+          "assemble_rhs_s": 0.01136994000080449,
+          "cg_s": 2.3082141199993202,
+          "cg_iterations": 379,
+          "integrate_stress_s": 0.07770453900047869
+        },
+        {
+          "case": 2,
+          "assemble_rhs_s": 0.011489499998788233,
+          "cg_s": 2.128210955999748,
+          "cg_iterations": 379,
+          "integrate_stress_s": 0.06997855699955835
+        },
+        {
+          "case": 3,
+          "assemble_rhs_s": 0.011387398999431753,
+          "cg_s": 2.118331704999946,
+          "cg_iterations": 376,
+          "integrate_stress_s": 0.06979999000031967
+        },
+        {
+          "case": 4,
+          "assemble_rhs_s": 0.011513437000758131,
+          "cg_s": 2.223426735999965,
+          "cg_iterations": 376,
+          "integrate_stress_s": 0.07659899999998743
+        },
+        {
+          "case": 5,
+          "assemble_rhs_s": 0.011833905999083072,
+          "cg_s": 2.201799824000773,
+          "cg_iterations": 376,
+          "integrate_stress_s": 0.07994720399983635
+        }
+      ],
+      "material_assignment_s": 0.0006865179984743008,
+      "assemble_matrix_s": 0.1088116800001444,
+      "condense_s": 0.08906593800020346,
+      "total_s": 13.719711339999776
+    }
+  }
+]

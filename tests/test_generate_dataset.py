@@ -16,6 +16,7 @@ import pytest
 import yaml
 
 import src.data.generate_dataset as gen
+from src.validation import evaluate_validity
 
 
 class _FailGuard:
@@ -197,6 +198,9 @@ def test_generate_resume_skips_done_and_retries_failed(monkeypatch, tmp_path):
         for col in ("family", "target_density", "achieved_density",
                     "E_eff", "nu_eff", "valid"):
             assert col in meta.dtype.names, meta.dtype.names
+        voxels = f["/voxels"][...]
+        expected_valid = [int(evaluate_validity(v.astype(bool), {})[0]) for v in voxels]
+        assert meta["valid"].tolist() == expected_valid
         order = [str(s, "utf-8") for s in f["/conditioning_order"][...]]
         assert order == ["E", "relative_density", "nu"]
 

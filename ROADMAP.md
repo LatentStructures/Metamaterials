@@ -1,6 +1,14 @@
 # Roadmap: Physics-Informed Generative AI for Inverse Design of Synthesizable Functional Metamaterials
 
+> For the replacement dataset, follow `DATASET_SCOPE.md` and `BASELINE.md`. The local Phase 0 geometry diagnostic is closed under DL-6; the approved current path is a smaller provisional pilot. See `PROGRESS.md` and `hand-off.md` for v1.2 phases and deferred execution. Qualified release convergence remains outstanding.
+
 ## Baseline Phase
+
+> **Dataset-scope update (2026-11-08):** `DATASET_SCOPE.md` is the adopted specification for
+> the replacement dataset and supersedes conflicting dataset-specific values and requirements
+> in this roadmap, including family count, resolution, density support, target size, conditioning
+> fields, schema, and release gates. No existing or derived dataset is an input to the replacement
+> release. The rest of this roadmap remains in force where it does not conflict with that scope.
 
 > **How to read this document (scope tags).** This roadmap is the **baseline phase only**.
 > Every line is baseline work to build **unless** a tag says otherwise. Implement exactly the
@@ -8,21 +16,23 @@
 >
 > | Tag | Meaning | Your action |
 > | --- | --- | --- |
-> | *(no tag)* | Baseline work: build it exactly as specified | **Implement** |
+> | *(no tag)* | Baseline work: build it exactly as specified; `BASELINE.md` is the active execution plan for the clean rebuild | **Implement** |
 > | **Contingency** | Needed only if a named trigger fires (acceptance metric missed, underfitting) | **Hold, do not implement** until the trigger fires |
 > | **Cut / Out of scope** | Decided against for the baseline | **Do not implement** |
 > | **Research track** | Post-baseline differentiator, chosen after the Section 7.2 lock-in | **Do not build now** |
 >
-> **The baseline = this exact scope:** 32³ binary-voxel dataset from three topology families
-> (cubic strut, octet-truss, gyroid) → FEniCSx homogenization → 3D conditional U-Net + DDPM
+> **The baseline pipeline:** binary-voxel dataset at the production resolution selected by the
+> pilot in `BASELINE.md` → FEniCSx homogenization → 3D conditional U-Net + DDPM
 > (FiLM conditioning, bottleneck self-attention) → Option B physics proxy → synthesizability
 > filter → STL export.
 >
 > **Never implement in the baseline** (even though older drafts and the literature mention
-> them): 128³ / any resolution change, mirror-reflection augmentation, cross-attention,
-> a Diffusion Transformer, additional topology families, the neural-surrogate loss (Option A),
+> them): 128³ resolution, mirror-reflection augmentation, cross-attention,
+> a Diffusion Transformer, the neural-surrogate loss (Option A),
 > or >5,000-cell datasets. The last two are **contingencies** and fire only under the
-> conditions named in Phase 1, Section 3.1 and Phase 2, Section 4.4.
+> conditions named in Phase 1, Section 3.1 and Phase 2, Section 4.4. The clean-rebuild plan in
+> `BASELINE.md` supersedes the earlier fixed-32³ and three-family restrictions; choose one
+> resolution and one construction library at its pre-generation freeze gate.
 
 **Team AA10:** Nidish S R · Gowtham Kumaresan · Sriman Rakshan N · Lalith Kishore J
 
@@ -36,7 +46,7 @@
 
 This document is the team's single source of truth for the **baseline phase** of the project: a complete, working, defensible physics-informed conditional diffusion pipeline for metamaterial inverse design, built on the original proposed methodology (voxel representation, 3D conditional U-Net, PDE-informed loss, FEA homogenization loop, synthesizability filter).
 
-- **In scope:** linear-elastic mechanical metamaterials, unit-cell representation, binary voxel grids (32³), simulation-only validation (no physical fabrication yet), conditioning on the scalar mechanical targets (effective Young's modulus *E*, relative density ρ*, Poisson's ratio *ν*).
+- **In scope:** linear-elastic mechanical metamaterials, unit-cell representation, binary voxel grids at the resolution selected per `BASELINE.md`, simulation validation, conditioning on effective Young's modulus *E*, relative density ρ*, and Poisson's ratio *ν*; full stiffness tensors are retained in the dataset.
 - **Explicitly out of scope for the baseline:** research-track differentiators (SDF/implicit representations, non-linear/large-deformation response, cyclic/hysteretic loading, Neural Operators, DFT/MD). Don't build these yet, but don't build the baseline in a way that blocks adding them later (see Section 7).
 
 **Target duration:** Weeks 1–10 (~2.5 months of an 8-month total timeline), leaving 5.5 months for the research track, validation, and writing. Phase durations may overlap (e.g. the physics-loss term is built in parallel with the diffusion core).
@@ -61,7 +71,7 @@ See the acceptance criteria and lock-in checklist in Section 7 before branching 
 | --- | --- | --- |
 | Deep learning | PyTorch ≥2.2, (optional) PyTorch Lightning | Raw PyTorch is fine for a team this size; Lightning saves boilerplate if you want it |
 | Diffusion utilities | Custom 3D U-Net (see Phase 2, Section 4.2): do not depend on Diffusers' 2D-centric abstractions | Diffusers' scheduler classes (DDPM/DDIM schedulers) are reusable even with a custom model |
-| Geometry / meshing | PyVista, Trimesh, `scikit-image` (marching cubes), `meshio`, `gmsh` (via meshio) | |
+| Geometry / meshing | PyVista, Trimesh, `scikit-image` (marching cubes), `meshio` for structured voxel-derived meshes | |
 | FEA | **Decided: FEniCSx (`dolfinx`)**, not legacy `dolfin` (better periodic BC support, actively maintained). Fallback: SfePy if `dolfinx` install is painful | Install via conda-forge in Week 1; this is the most common blocker |
 | Data storage | HDF5 via `h5py` (one file per dataset split; chunked storage for voxel arrays) + a CSV/Parquet sample manifest (see Phase 1, Section 3.4) | |
 | Experiment tracking | Weights & Biases (free academic tier) or TensorBoard | Log every training run, no exceptions. You'll need this for thesis/paper figures |
@@ -75,7 +85,7 @@ See the acceptance criteria and lock-in checklist in Section 7 before branching 
 - [ ] Initialize the repository (structure in Section 2).
 - [ ] Pin the environment (Python 3.10/3.11, `conda`/`uv` lockfile) with core deps: `torch`, `fenics-dolfinx`, `pyvista`, `trimesh`, `numpy`, `scikit-image`, `wandb`/`tensorboard`.
 - [ ] Set up GPU access and confirm `torch.cuda.is_available()` on the actual training node, not just a laptop.
-- [ ] Decide and document the fixed baseline voxel resolution: **32³** (rationale in Section 7).
+- [ ] Decide and document one production voxel resolution using the comparison specified in `BASELINE.md`; the old 32³ choice is historical.
 - [ ] Set up experiment tracking before any training run, so every run from day 1 is logged, not just the "final" ones.
 
 **Week 1 action item:** every team member gets the environment running and reproduces a trivial "hello world" FEA homogenization on a single cube before touching any generative code.
@@ -102,7 +112,7 @@ Metamaterials/
 ├── data/                          # voxel datasets (binaries gitignored; manifest + data card tracked)
 │   ├── manifest.parquet           # tracked (via .gitignore negation)
 │   ├── data_card.md               # tracked
-│   └── dataset_{train,val,test}.h5  # gitignored; version with DVC or equivalent
+│   └── dataset_{train,val,test}.h5  # the single golden release; checksum and archive it
 ├── src/
 │   ├── config.py                  # config loading + check_conditioning_order()
 │   ├── voigt.py                   # the single Voigt index convention
@@ -148,17 +158,17 @@ Metamaterials/
 
 ### 3.1 Unit Cell Topology Library
 
-- **Decided (baseline starting library):** **cubic strut lattice, octet-truss, and gyroid (TPMS)**, three topologies, not five. Reasoning: the cubic lattice and octet-truss are required anyway for the closed-form validation step in Phase 1, Section 3.3 (Gibson & Ashby / Deshpande-Fleck scaling laws), so starting there means the validation benchmarks and the training-data topologies are the same geometries, so there is no wasted implementation effort. Gyroid adds real geometric diversity (smooth continuous surface vs. discrete struts) so the dataset isn't a strut-only monoculture, and it's the single most-published TPMS in the metamaterial-diffusion literature, so there's ample reference data to sanity-check your homogenized properties against even without a closed form.
+- **Construction library: open for selection.** Keep cubic strut, octet-truss, and gyroid as controls. Follow the candidate definitions and staged pilot in [`BASELINE.md`](BASELINE.md), including Schwarz-P and Diamond TPMS, BCC struts, and Kelvin/truncated-octahedron foam. Freeze the family list only after measuring geometric yield, hard-filter validity, FEA success, property coverage, and voxel uniqueness.
   - **Strut-based (baseline):** cubic lattice, octet-truss, parameterized by strut radius and relative density.
   - **TPMS (baseline):** gyroid, generated from its closed-form implicit function, parameterized by level-set threshold (controls density) and unit cell period.
-  - **Cut / Out of scope:** additional families (Kelvin foam, Schwarz-P, Diamond, honeycomb, perturbed strut). Revisit one only if the Phase 1 lock-in review demonstrates a dataset-diversity bottleneck, not before.
-- Parameterize each of the three baseline families by 2–5 continuous knobs so you sample a design space rather than hand-crafting each cell.
+  - **Pilot candidates:** Schwarz-P and Diamond TPMS, plus a Kelvin/truncated-octahedron network. Other families remain out of the pilot unless results show a specific gap these candidates cannot fill.
+- Parameterize each selected family by 2–5 continuous knobs so the dataset samples a design space rather than hand-crafting each cell.
 - Sample continuous parameters (strut thickness / iso-value) to hit a target relative density range of roughly **0.1–0.6** (below 0.1 tends to produce disconnected structures; above 0.6 approaches bulk material and stops being an interesting "metamaterial" regime).
 - **Target dataset size:** **2,000–5,000** labeled cells is enough to train a small conditional model without requiring a cluster. This is the baseline target. Scaling toward **5,000–10,000** is a **contingency only**: revisit it if the per-solve wall-clock log shows it's realistic *and* the model shows signs of underfitting; don't spend Phase 1 time on it before then. Document the actual size as a known limitation.
 
 ### 3.2 Voxelization & Meshing Pipeline
 
-1. Sample each implicit/parametric function on a **32³** grid → binary occupancy voxel array. (**Research track:** 32³ matches the original proposal's Stage 1 resolution and keeps training tractable; higher resolutions are not a baseline requirement. Do not implement them.)
+1. Sample each implicit/parametric function on the single production grid selected by the `BASELINE.md` resolution pilot (compare 32³, 48³, and, if resources permit, 64³) → binary occupancy voxel array. Do not use 128³ in this baseline.
 2. Use **consistent periodic boundary handling at the rasterization step**. Decide once, document it, and never revisit it ad hoc later.
 3. Surface extraction via marching cubes (`skimage.measure.marching_cubes` or PyVista's `contour`).
 4. Mesh repair with Trimesh: fill holes, remove duplicate/degenerate faces, confirm watertight (`mesh.is_watertight`). Reject and re-sample any unit cell that fails repair.
@@ -183,7 +193,7 @@ This is the technical core of Phase 1. Get it right and validated before scaling
 
 ### 3.4 Dataset Assembly & Storage
 
-- **Sample manifest:** a CSV/Parquet manifest mapping `cell_id → voxel_grid_path → (E, ρ*, ν)`, with the analytical validation case passing to within a documented tolerance (5%). **Order matters here**: keep this identical to the `/conditioning_vector` column order below and the model's input order in Phase 2, Section 4.1; a silent mismatch between manifest order and array order is a classic source of a model that trains fine but conditions on the wrong property. Keep the manifest in git; version the binary HDF5 files with DVC (or equivalently robust checksummed storage); never commit binaries.
+- **Sample manifest:** a CSV/Parquet manifest maps each cell to its geometry, parameters, full stiffness tensor, and derived properties. Conditioning order remains `[E, ρ*, ν]`. Keep a manifest and cryptographic checksums with the single golden release; do not create routine dataset versions. Never commit large binaries directly to git.
 - **HDF5 schema** (one file per dataset split, chunked storage for voxel arrays):
   - `/voxels`: shape (N, 32, 32, 32), `uint8`
   - `/stiffness_tensor`: shape (N, 6, 6), `float32`
@@ -196,7 +206,7 @@ This is the technical core of Phase 1. Get it right and validated before scaling
 
 - [x] `generate_dataset.py` runs end-to-end from a config file with a fixed seed and reproduces the same dataset. *(2026-10-21: seed 0, resumable checkpoint, 2,400/2,400 row-level audit match.)*
 - [x] Homogenization pipeline validated against ≥3 analytical benchmarks, all within 5% error, results written up in `tests/test_homogenization.py` and a short validation note. *(3 closed-form benchmarks, max rel err 6.3e-07 — `data/validation_table.parquet` + `data/data_card.md`.)*
-- [x] ≥2,000 labeled cells (pre-augmentation; scale toward 5,000–10,000 only if the contingency in Phase 1, Section 3.1 triggers) in versioned HDF5 storage + a Parquet manifest, with a one-page "data card" documenting family distribution, density range, and any rejected/failed samples. *(2,400 cells, 800/family, splits 1,920/243/237 — `data/data_card.md`; its per-family validity split was corrected 2026-10-21, see `PROJECT.md` §8.)*
+- [x] ≥2,000 labeled cells (pre-augmentation; scale toward 5,000–10,000 only if the contingency in Phase 1, Section 3.1 triggers) in versioned HDF5 storage + a Parquet manifest, with a one-page "data card" documenting family distribution, density range, and any rejected/failed samples. *(2,400 cells, 800/family, splits 1,920/243/237 — `data/data_card.md`; its per-family validity split was corrected 2026-10-21, see `PROJECT.md` Section 8.)*
 
 ---
 
@@ -206,7 +216,7 @@ This is the technical core of Phase 1. Get it right and validated before scaling
 
 ### 4.1 Data Representation & Conditioning
 
-- Baseline representation: **binary voxel occupancy**, 32³ (matches Phase 1 output directly; do not switch to SDF for the baseline, as that's a research-track decision).
+- Baseline representation: **binary voxel occupancy**, at the single resolution selected before data generation (do not switch to SDF for the baseline).
 - Conditioning vector **v = [E_norm, ρ_norm, ν_norm]**, normalized with the stats stored in Phase 1.
 
 ### 4.2 Model Architecture: 3D Conditional U-Net
@@ -234,7 +244,7 @@ Running a full FEA solve inside the training loop, every step, is computationall
 - **Option B (BASELINE, implement this):** a differentiable connectivity/force-equilibrium proxy computed on the (soft, pre-threshold) voxel occupancy, e.g., a soft penalty on isolated/floating voxel clusters via a differentiable relaxation of connected-component labeling, which discourages obviously unphysical structures without requiring a full elasticity solve. It is the cheapest defensible choice: no extra model to pretrain, no surrogate-bias risk, and it reuses the connected-component logic already needed for the synthesizability filter (Phase 2, Section 4.6). It is intended to support the validity-rate target but does not steer properties toward the conditioning targets; whether it improves hard-filter validity must be measured. That weakness in property steering is what Option A addresses.
   - **Scope of the proxy:** the weighted soft graph is a regularizer, not the binary validity filter or a mechanical guarantee. Positive soft occupancy creates edges even where thresholding later leaves a gap; it does not enforce minimum wall thickness or load-bearing percolation. Hard filtering and FEA remain separate checks (see `src/losses/README.md` and `outputs/physics_proxy_sanity.json`).
   - **Historical post-baseline result (legacy zero-padded proxy).** The λ₁ = 0 control matched or beat the physics-on run (94.0% vs 92.0% held-out validity). That comparison applies only to the retired proxy; the corrected-proxy runs supersede it.
-  - **Corrected-proxy result (2026-10-22).** Matched periodic-proxy pairs on two datasets (V1, V1f) reproduce the direction: the λ₁ = 0 arm leads on validity and E/ν error — 94.0% vs 88.0% and 94.0% vs 90.0% held-out; 98.1% vs 95.4% and 96.3% vs 95.4% off-manifold — with 0 FEA failures and one seed per arm. Full tables, caveats, and the satisfiable-subset disclosure are in `PROJECT.md` §8. Option B remains documented per §7.1 and is not re-tuned.
+  - **Corrected-proxy result (2026-10-22).** Matched periodic-proxy pairs on two datasets (V1, V1f) reproduce the direction: the λ₁ = 0 arm leads on validity and E/ν error — 94.0% vs 88.0% and 94.0% vs 90.0% held-out; 98.1% vs 95.4% and 96.3% vs 95.4% off-manifold — with 0 FEA failures and one seed per arm. Full tables, caveats, and the satisfiable-subset disclosure are in `PROJECT.md` Section 8. Option B remains documented per Section 7.1 and is not re-tuned.
 - **Option A (stronger fidelity; contingency, not baseline scope):** if reconstruction-error/R² targets aren't being met, train a small neural surrogate (a simple 3D CNN regressor on the Phase 1 dataset predicting [E, ρ, ν] from a voxel grid; this takes a day, not a week) and use it as a frozen differentiable critic during diffusion training to penalize the denoised x₀ prediction's surrogate-predicted properties against the conditioning target.
 
 **L_total = L_diffusion + λ₁ · L_physics_proxy**, with λ₁ warmed up from 0 over the first ~20% of training (let the model learn basic geometric structure before physics constraints kick in).
@@ -248,7 +258,7 @@ Running a full FEA solve inside the training loop, every step, is computationall
 ### 4.5 Training Loop
 
 - Optimizer: AdamW, lr 1e-4, cosine decay, EMA of weights (decay 0.9999).
-  - **Post-baseline note (legacy):** a single 0.9999 decay over a 30k cosine-annealed run averaged a less-converged region and emitted fragmented grids (**14% vs 92%** validity), so the sampler defaults to `--weights live`. Training now tracks 0.999 / 0.9995 / 0.9999 and selects a shadow per run on the 90-target validation set (V1 → `ema-0.9999`; V1f → `ema-0.9995` physics-on, `live` physics-off); the 14% figure belongs to the old shadow, not to EMA in general. Diagnosis: `PROJECT.md` §8.2.
+  - **Post-baseline note (legacy):** a single 0.9999 decay over a 30k cosine-annealed run averaged a less-converged region and emitted fragmented grids (**14% vs 92%** validity), so the sampler defaults to `--weights live`. Training now tracks 0.999 / 0.9995 / 0.9999 and selects a shadow per run on the 90-target validation set (V1 → `ema-0.9999`; V1f → `ema-0.9995` physics-on, `live` physics-off); the 14% figure belongs to the old shadow, not to EMA in general. Diagnosis: `PROJECT.md` Section 8.2.
 - Batch size: 32³ volumes are small, so batch sizes of 32–64 should fit comfortably on a 24GB GPU.
 - Mixed precision (bf16 preferred if your GPU supports it).
 - Checkpoint every N steps; log loss curves and rendered sample voxel grids (via PyVista) to W&B every eval interval, because sample quality matters as much as loss numbers.
@@ -269,7 +279,7 @@ Running a full FEA solve inside the training loop, every step, is computationall
 - [x] `train.py`, `sample.py`, `evaluate.py` all runnable from config files. *(2026-10-21: `configs/*.yaml` drive every run — `RUN-BASE.md` commands, verified end-to-end.)*
 - [x] Trained baseline checkpoint with a logged W&B run (loss curves, sample grids over training). *(2026-10-21: `runs/baseline_clipfix_30k`, 30k iters — logged to TensorBoard (the configured backend): loss curves + eval sample renders at every 5k interval, final checkpoint complete.)*
 - [x] Evaluation report: property reconstruction error, validity rate, FEA-verified error distribution, with plots. *(2026-10-21: `outputs/acceptance_30k/` — report + parity/error plots; validity 92.0%, 0 FEA failures, R² 0.995/0.998/0.958.)*
-- [x] `export_stl.py` producing valid, watertight STL files for top-N generated candidates, manually inspected in a mesh viewer by at least one team member. *(5/5 watertight — `outputs/acceptance_30k/export_final`; inspection by a team member recorded in `PROJECT.md` §8.)*
+- [x] `export_stl.py` producing valid, watertight STL files for top-N generated candidates, manually inspected in a mesh viewer by at least one team member. *(5/5 watertight — `outputs/acceptance_30k/export_final`; inspection by a team member recorded in `PROJECT.md` Section 8.)*
 
 ---
 
@@ -313,7 +323,7 @@ Run the full pipeline end-to-end (target properties in → STL files out) on a b
 | Generation time per sample | Reported, not gated (DDIM ~50–100 steps; <1 min target), because the baseline doesn't need to be fast |
 | Physics-loss ablation | Documented, even if the effect is small |
 
-> **Why 32³ for baseline:** higher-resolution voxel diffusion is a significant VRAM/training-time jump for marginal baseline value. It's a resolution upgrade, not a validation of the *pipeline logic*. Get the full loop correct at 32³ first; don't budget time for any resolution change until the plumbing (dataset → train → sample → validate → export) is proven and the research-track direction is locked in.
+> **Historical resolution rationale:** the original baseline used 32³ for tractability. For the clean rebuild, benchmark resolution, geometry quantization, and training cost together as directed in `BASELINE.md`; freeze one setting before production data generation.
 
 ### 7.2 Baseline Lock-In Checklist
 
@@ -321,13 +331,13 @@ Before branching into the research track (SDF representation, non-linear/hystere
 
 - [x] Dataset generation is reproducible from a fixed seed. *(2026-10-21: seed 0, resumable; 2,400-cell integrity audit PASS.)*
 - [x] FEA homogenization validated against analytical benchmarks (≤5% error). *(3 closed-form benchmarks ≤6.3e-07; 6-cell FEA re-run reproduced stored tensors to ~1e-8.)*
-- [x] Diffusion model trains stably and produces non-degenerate samples (not mode-collapsed to a single topology). *(Four 30k runs (V1/V1f × physics-on/off): 0 non-finite values, no divergence; acceptance samples span the target range — `PROJECT.md` §8.)*
-- [x] FEA-verified R² ≥ 0.85 and validity rate ≥ 90% on the held-out test set. *(Corrected-proxy, 2026-10-22: V1 physics-on 88.0% ⚠️ / R² 0.961/0.998/0.765; V1f physics-on **90.0%** / R² 0.989/0.998/0.564. The physics-off control passes at 94.0% in both pipelines with R² 0.996/0.998–0.999/0.934–0.955. Off-manifold E R² misses 0.85 in every corrected arm while E error ≤ 16.2% passes. Satisfiable-subset validity: 93.6% (V1 on), 95.7% (V1f on), 100% (both off arms). Full table and caveats: `PROJECT.md` §8.)*
-- [x] At least one generated candidate successfully exported to STL and visually inspected as structurally sane. *(5/5 watertight STLs; inspected by a team member — `PROJECT.md` §8.)*
+- [x] Diffusion model trains stably and produces non-degenerate samples (not mode-collapsed to a single topology). *(Four 30k runs (V1/V1f × physics-on/off): 0 non-finite values, no divergence; acceptance samples span the target range — `PROJECT.md` Section 8.)*
+- [ ] FEA-verified R² ≥ 0.85 and validity rate ≥ 90% on the held-out test set. *(Not met uniformly by the physics-on arm: V1 validity is 88.0%; V1f held-out ν R² is 0.564. The physics-off control passes both held-out thresholds in both pipelines. Off-manifold E R² remains below 0.85 in every corrected arm. Full results and caveats: `PROJECT.md` Section 8.)*
+- [x] At least one generated candidate successfully exported to STL and visually inspected as structurally sane. *(5/5 watertight STLs; inspected by a team member — `PROJECT.md` Section 8.)*
 - [ ] All four team members can independently run the full pipeline (dataset → train → sample → evaluate) from a clean checkout.
 - [ ] Supervisor sign-off on baseline results before committing engineering time to the research track.
 
-> **Status 2026-10-22:** items 1–5 are machine-verified (two integrity audits, the legacy §7.1 acceptance run, and the matched corrected-proxy runs V1/V1f — write-up in `PROJECT.md` §8). Items 6–7 are human gates and remain open. Caveats that travel with item 4: single seed per arm, physics-on validity on the full held-out set is 88.0–90.0% (the λ₁=0 control is at 94.0%), and the ν R² of the V1f physics-on arm is 0.564.
+> **Status 2026-10-22:** items 1–5 are machine-verified (two integrity audits, the legacy Section 7.1 acceptance run, and the matched corrected-proxy runs V1/V1f — write-up in `PROJECT.md` Section 8). Items 6–7 are human gates and remain open. Caveats that travel with item 4: single seed per arm, physics-on validity on the full held-out set is 88.0–90.0% (the λ₁=0 control is at 94.0%), and the ν R² of the V1f physics-on arm is 0.564.
 
 Only once every box above is checked should the team commit to a single research-track differentiator.
 
@@ -337,7 +347,7 @@ This baseline is designed to fail gracefully into either pivot direction, but **
 
 - **Unified integration track (Option A):** extend the physics loss of Phase 2, Section 4.4 with an uncertainty-aware term and a manufacturing-defect-robustness term, reusing the same dataset/training loop, with no architectural rewrite needed.
 - **SDF + Neural Operator + latent diffusion track (Option B/C):** the homogenization script and dataset manifest are reusable almost as-is; the geometry generator additionally exports a continuous SDF representation (not just voxel occupancy) for the same unit cells, and the U-Net gets replaced/wrapped rather than the whole pipeline discarded.
-- **Dataset-v2 levers (candidate, not baseline work):** three dataset-side options are recorded in `FINDINGS.md` §3.5 for whichever research track is chosen — family-specific density floors (gyroid ≥ ~0.24, octet ≥ ~0.15, which removes ~240 rows that the hard validity filter rejects by construction), dedup-aware sampling (skip parameter draws whose rasterized grid hash already exists, since 32³ quantization caps the effective dataset at ~1,023 unique grids of 2,400 rows), and a resolution increase (locked to 32³ for the baseline). *Partial progress (2026-10-22): the derived dataset `data/v1f/` implements a gate-only variant of the first lever — it drops the 296 invalid rows (100% valid) without imposing density floors, and it still has only 935 unique grids, so the second lever (dedup-aware sampling) remains open.* None of these reopens a locked baseline decision; they belong to the §7.3 decision, not to the baseline.
+- **Prior dataset-v2 findings (historical):** family-specific feasibility floors and dedup-aware sampling are required in the clean rebuild plan in `BASELINE.md`; the active v1.2 dataset fixes resolution at 64³ under `DATASET_SCOPE.md`. V1/V1f remain historical controls, not candidates for the golden dataset.
 
 Keep this in mind while building Phase 1 and Phase 2: don't hard-code voxel-only assumptions into the dataset manifest schema or the FEA wrapper's input interface if it costs nothing to keep them generic now.
 
@@ -348,7 +358,7 @@ Keep this in mind while building Phase 1 and Phase 2: don't hard-code voxel-only
 ### 8.1 Open Decisions
 
 - [x] **FEA toolchain:** decided: FEniCSx (`dolfinx`).
-- [x] **Baseline topology library:** decided: cubic strut lattice, octet-truss, gyroid (Phase 1, Section 3.1); additional families cut (see Phase 1, Section 3.1).
+- [ ] **Baseline construction library:** selection open pending the pilot and decision recorded in `BASELINE.md`.
 - [ ] **Remaining calendar time until submission/defense:** still needed from the team. The Week 1–10 baseline schedule in Section 6 assumes an ~8-month total timeline (Section 0). If your actual remaining time differs, the week numbers throughout this document (not just the total) need rescaling before Week 1 starts, since several deliverables (full dataset generation, first training run, evaluation loop) are sequenced with real dependencies, not just labeled with arbitrary week numbers.
 
 ### 8.2 Key References (carried over from literature review)
@@ -370,13 +380,13 @@ Keep this in mind while building Phase 1 and Phase 2: don't hard-code voxel-only
 **Last verified:** 2026-10-22.
 
 **Completed and verified**
-- [x] Baseline implementation follows the locked 32³, three-family, FEniCSx, conditional DDPM, Option-B, periodic-filter, and STL-export scope.
+- [x] Prior implementation follows the 32³, three-family, FEniCSx, conditional DDPM, Option-B, periodic-filter, and STL-export scope. *(Historical control; the clean rebuild has an open construction library per `BASELINE.md`.)*
 - [x] Dataset integrity and splits audited; V1 has 2,400 cells, V1f is the derived 100%-filter-valid set. Effective unique-grid counts and coverage limits are documented in the data cards.
 - [x] Homogenization passed three analytical benchmarks; the direct FEA smoke test passed (solid-cube C₁₁₁₁ relative error 5.59×10⁻¹⁵).
 - [x] Four corrected-proxy runs completed at 30,000 iterations (V1/V1f × physics-on/off); checkpoints, gradient clipping, EMA states, and finite training scalars are audited.
 - [x] Held-out and off-manifold FEA evaluations, family/density comparisons, satisfiability disclosures, parity plots, and relative-error plots are recorded in [`outputs/README.md`](outputs/README.md).
 - [x] Corrected-target multi-draw evaluation completed (V1f, 108×5 draws/arm, 0 FEA failures). See [`outputs/final_acceptance_v1f/errorbar_k5/summary.md`](outputs/final_acceptance_v1f/errorbar_k5/summary.md).
-- [x] Local quality gates passed: 170 pytest tests, Ruff, smoke test, repository audit, and `git diff --check`.
+- [x] Local quality gates were recorded as passed on 2026-10-22: pytest, Ruff, smoke test, repository audit, and `git diff --check`. *(That run collected 170 tests; later working-tree tests are not part of that historical count.)*
 
 **Acceptance status**
 - [x] Pipeline runs end to end from dataset generation through evaluation and STL export; recorded evaluation sets report zero FEA failures.
@@ -385,7 +395,7 @@ Keep this in mind while building Phase 1 and Phase 2: don't hard-code voxel-only
 **Open technical work**
 - [ ] Optional: repeat the matched V1f physics-on/off pair with seed 1 to measure seed sensitivity (about five GPU hours). Schedule manually; do not resume the cancelled partial run.
 - [ ] Optional: broaden the corrected-target multi-draw analysis to additional seeds if uncertainty across training runs is needed. Current intervals describe draw variability on one seed and one fixed target set.
-- [ ] Confirm the actual submission deadline and rescale the week-based timeline in §8.1.
+- [ ] Confirm the actual submission deadline and rescale the week-based timeline in Section 8.1.
 
 **Human review gates**
 - [ ] Each of the four team members completes a clean-checkout reproduction; record setup issues and smoke-test outcomes.
@@ -394,6 +404,6 @@ Keep this in mind while building Phase 1 and Phase 2: don't hard-code voxel-only
 
 **Reading and authority**
 - [`PROJECT.md`](PROJECT.md) — canonical explanation, current results, and scientific limitations.
-- [`FINDINGS.md`](FINDINGS.md) — evidence appendix and dated audit notes. §5 records the nonbinding research and dataset-v2 proposals; they require sign-off and are not current scope.
+- [legacy evidence appendix](docs/PROJECT_REFERENCE.md#87-legacy-evidence-appendix) — detailed historical measurements and audit notes supporting `PROJECT.md` §8; not current v1.2 qualification.
 - [`RUN-BASE.md`](RUN-BASE.md) — reproducible commands and operational guidance.
 - [`outputs/README.md`](outputs/README.md) — result and artifact index.

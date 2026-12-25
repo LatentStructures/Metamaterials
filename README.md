@@ -2,7 +2,15 @@
 
 Physics-informed conditional diffusion for inverse design of synthesizable mechanical metamaterials (voxel + 3D U-Net + FEniCSx homogenization).
 
-**Results:** see `outputs/README.md` for the headline numbers (92.0% on-manifold, 97.2% off-manifold, 94.0%/98.1% λ₁=0 ablation) and which files hold the sample grids, parity plots and printable STLs. The full write-up is `PROJECT.md`; the step-by-step runbook is `RuntheBaseline.md`.
+**Complete project reference:** [PROJECT_REFERENCE.md](docs/PROJECT_REFERENCE.md) explains the scientific foundations, project history, legacy models and experiments, active dataset design, implemented qualification pipeline, current evidence and next steps in a single detailed document.
+
+**Current results:** see [`outputs/README.md`](outputs/README.md) for the corrected-proxy V1 and V1f results and their supporting artifacts. The best-performing corrected arms are the physics-off controls (94.0% held-out validity for both datasets); physics-on results and trade-offs are reported alongside. The older 92.0%/97.2% results are historical and use the retired zero-padded proxy. Full interpretation is in [`PROJECT.md`](PROJECT.md); the runbook is [`RUN-BASE.md`](RUN-BASE.md).
+
+**Replacement dataset:** [`DATASET_SCOPE.md`](DATASET_SCOPE.md) is the active v1.2 contract and takes precedence for dataset-specific decisions in [`BASELINE.md`](BASELINE.md). The Phase 0 local diagnostic is closed under DL-6 (2026-12-20). It retained 1,560 cells from 16,000 attempts at 64³. The bounded provisional pilot and local 64³ dataset export smoke have run. The corrected same-physics independent comparison and exact laminate verification have passed bounded local tests; qualified server-scale evidence remains open. See the [server qualification runbook](docs/SERVER_QUALIFICATION.md). See [PROGRESS.md](PROGRESS.md) for the checklist and exact deferred run commands, the [handoff](hand-off.md) for execution, and the [exit checklist](docs/PHASE0_2_DIAGNOSTICS.md) for evidence. Qualified release capacity and production filter calibration remain outstanding.
+
+**Local verification:** the [Phase 0–2 audit](docs/PHASE0_2_DIAGNOSTICS.md#local-audit-completion-and-runtime-workflow-2026-12-22) records repository cleanup, regression results and the fresh 64³ numerical and integrated dataset checks. The [measured local campaign](outputs/README.md#2026-12-22-final-local-phase-02-audit-campaign) records the successful independent replay and ten-cell diagnostic staging audit.
+
+**Research direction:** [`RESEARCH.md`](RESEARCH.md) defines the post-baseline research question, evidence-based novelty boundaries, proposed tolerance-robust design workflow, evaluation protocol, gates, and publication deliverables. The robustness method remains a hypothesis until the matched-budget experiment supports it.
 
 ## Setup
 
@@ -37,7 +45,7 @@ Physics-informed conditional diffusion for inverse design of synthesizable mecha
    micromamba run -n metamaterials python tests/smoke_test.py
    ```
 
-## Usage
+## Historical baseline usage
 
 All commands below run from the repo root. Prefix them with
 `MAMBA_ROOT_PREFIX=$PWD/.mamba` if you created the repo-local env (see above).
@@ -71,10 +79,10 @@ micromamba run -n metamaterials python -m src.train
 #    physically unreachable targets (fixed 2026-10-20; see PROJECT.md section 8).
 #    The canonical repo target set uses `--nu-jitter 0.25 --seed 0 --with-family`.
 #    Flags: --steps N (DDIM 50-100), --n-per-target N, --seed N,
-#           --weights {ema,live} — default is live. The EMA arm is a documented
-#           decay/schedule artefact (14% vs 92% validity; decay 0.9999 averages
-#           a less-converged region — see PROJECT.md section 8). Use live for
-#           every acceptance/headline number, --export-stl
+#           --weights {ema,ema-0.999,ema-0.9995,ema-0.9999,live} — default is live.
+#           For corrected-proxy headline reproductions, use the sampler weights
+#           selected on validation and listed in RUN-BASE.md. Do not select weights
+#           on held-out targets. `--export-stl`
 #           (quick surface dump; it does NOT rank or check watertightness).
 micromamba run -n metamaterials python -m src.sample \
     --checkpoint runs/<run>/ckpt.pt --targets targets.csv
@@ -93,8 +101,8 @@ micromamba run -n metamaterials python -m src.evaluate
 micromamba run -n metamaterials python -m src.export.export_stl \
     --samples-dir outputs/evaluate --out-dir outputs/export --top-n 5
 
-# Tests (136: FEA benchmarks, dataset loader, geometry, models, losses, export)
+# Tests (FEA benchmarks, dataset loader, geometry, models, losses, export)
 # and lint (rule set in ruff.toml).
 micromamba run -n metamaterials python -m pytest tests
-micromamba run -n metamaterials ruff check src tests
+micromamba run -n metamaterials ruff check src tests scripts/derive_corrected_dataset.py scripts/select_ema_weights.py
 ```

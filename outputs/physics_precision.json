@@ -1,0 +1,21 @@
+{
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "iterations": 60,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "fp32_loss_mean": 0.2409067451953888,
+  "bf16_loss_mean": 0.2409067451953888,
+  "loss_mean_relative_difference": 0.0,
+  "fp32_gradient_rms": 0.0006233092863112688,
+  "paired_bf16_vs_fp32_gradient_relative_rms": 0.0,
+  "fp32_seed_to_seed_gradient_relative_rms": 0.8699129989133736,
+  "bf16_precision_hypothesis_supported": false
+}

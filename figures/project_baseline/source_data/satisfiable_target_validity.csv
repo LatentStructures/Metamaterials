@@ -1,0 +1,17 @@
+dataset,target_set,arm,subset,n,valid,excluded,validity
+V1,held-out,physics_on,Full target set,50,44,3,0.88
+V1,held-out,physics_on,Satisfiable subset,47,44,3,0.9361702127659575
+V1,held-out,physics_off,Full target set,50,47,3,0.94
+V1,held-out,physics_off,Satisfiable subset,47,47,3,1.0
+V1,off-manifold,physics_on,Full target set,108,103,1,0.9537037037037037
+V1,off-manifold,physics_on,Satisfiable subset,107,103,1,0.9626168224299065
+V1,off-manifold,physics_off,Full target set,108,106,1,0.9814814814814815
+V1,off-manifold,physics_off,Satisfiable subset,107,106,1,0.9906542056074766
+V1f,held-out,physics_on,Full target set,50,45,3,0.9
+V1f,held-out,physics_on,Satisfiable subset,47,45,3,0.9574468085106383
+V1f,held-out,physics_off,Full target set,50,47,3,0.94
+V1f,held-out,physics_off,Satisfiable subset,47,47,3,1.0
+V1f,off-manifold,physics_on,Full target set,108,103,1,0.9537037037037037
+V1f,off-manifold,physics_on,Satisfiable subset,107,103,1,0.9626168224299065
+V1f,off-manifold,physics_off,Full target set,108,104,1,0.9629629629629629
+V1f,off-manifold,physics_off,Satisfiable subset,107,103,1,0.9626168224299065

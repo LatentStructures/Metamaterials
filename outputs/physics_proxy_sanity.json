@@ -1,0 +1,50 @@
+{
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "resolution": 32,
+  "iterations": 60,
+  "interpretation": "A soft graph regularizer is not a hard validity guarantee: positive background occupancy can connect clusters that are disconnected after binary thresholding. Apply the hard filter and FEA separately.",
+  "cases": {
+    "empty": {
+      "loss": 1.0,
+      "gradient_norm": 0.0,
+      "loss_finite": true,
+      "gradient_finite": true
+    },
+    "solid": {
+      "loss": 0.0,
+      "gradient_norm": 0.0,
+      "loss_finite": true,
+      "gradient_finite": true
+    },
+    "binary_disconnected_blocks": {
+      "loss": 1.0,
+      "gradient_norm": 0.0,
+      "loss_finite": true,
+      "gradient_finite": true
+    },
+    "soft_background_0.05": {
+      "loss": 0.022905981168150902,
+      "gradient_norm": 1.2070517539978027,
+      "loss_finite": true,
+      "gradient_finite": true
+    },
+    "soft_background_0.05_bridge_0.2": {
+      "loss": 0.015930432826280594,
+      "gradient_norm": 1.0010735988616943,
+      "loss_finite": true,
+      "gradient_finite": true
+    },
+    "soft_background_0.05_bridge_0.5": {
+      "loss": 0.020742831751704216,
+      "gradient_norm": 1.0857360363006592,
+      "loss_finite": true,
+      "gradient_finite": true
+    },
+    "soft_background_0.05_bridge_0.8": {
+      "loss": 0.02828296460211277,
+      "gradient_norm": 1.2375394105911255,
+      "loss_finite": true,
+      "gradient_finite": true
+    }
+  }
+}

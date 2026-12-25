@@ -1,0 +1,43 @@
+{
+  "filter": "src.validation.evaluate_validity with configs/evaluate.yaml",
+  "density_bin_edges": [
+    0.1,
+    0.25,
+    0.4,
+    0.6
+  ],
+  "training_cells_in_band": 1897,
+  "generated_draws_in_band": 49,
+  "training_rate_reweighted_to_generated_bin_counts": 0.8899839799400989,
+  "training_by_bin": {
+    "0": {
+      "n": 586,
+      "valid_rate": 0.5853242320819113,
+      "failures": 243
+    },
+    "1": {
+      "n": 571,
+      "valid_rate": 1.0,
+      "failures": 0
+    },
+    "2": {
+      "n": 740,
+      "valid_rate": 1.0,
+      "failures": 0
+    }
+  },
+  "generated_by_bin": {
+    "0": {
+      "n": 13,
+      "valid_rate": 0.6923076923076923
+    },
+    "1": {
+      "n": 14,
+      "valid_rate": 1.0
+    },
+    "2": {
+      "n": 22,
+      "valid_rate": 1.0
+    }
+  }
+}

@@ -70,7 +70,7 @@ Concretely, the five user-facing commands in `README.md` map to the five boxes:
 
 | Step | Command | What it does |
 | --- | --- | --- |
-| 1+2. Generate dataset | `python -m src.data.generate_dataset configs/dataset.yaml` | Rasterizes thousands of unit cells from the 3 geometry families, solves each with FEA, writes labeled HDF5 files + a manifest |
+| 1+2. Generate dataset | `python -m src.data.generate_dataset configs/dataset.yaml` | Rasterizes unit cells from the selected construction library, solves each with FEA, writes labeled HDF5 files + a manifest |
 | 3. Train | `python -m src.train` | Trains the conditional diffusion model to draw cells matching `[E, ρ*, ν]` |
 | 4. Sample | `python -m src.sample --checkpoint ... --targets ...` | Generates candidate voxel grids from held-out target property vectors |
 | 5. Verify | `python -m src.evaluate` | Re-runs real FEA on every generated sample, applies the filter, reports reconstruction error |
@@ -78,9 +78,9 @@ Concretely, the five user-facing commands in `README.md` map to the five boxes:
 
 ## 4. The five ingredients, explained
 
-### 4.1 The geometry — three unit-cell families
+### 4.1 The geometry — current control families
 
-We use exactly three pattern families, each with a tunable parameter
+The current implementation and recorded runs use three control families, each with a tunable parameter
 (`src/geometry/lattice_families.py`):
 
 - **cubic_strut** — three sets of rods running along the x, y, z directions. Parameter: rod radius.
@@ -89,7 +89,10 @@ We use exactly three pattern families, each with a tunable parameter
 - **gyroid** — a smooth, undulating 3D surface described by a math formula (a "triply periodic
   minimal surface"). Parameter: the level-set threshold, which controls solid fraction.
 
-For a chosen target density, `sample_for_density` performs a bisection search over the parameter to
+The construction restriction has since been reopened. [`BASELINE.md`](BASELINE.md)
+defines the pilot for Schwarz-P, Diamond, and Kelvin/truncated-octahedron candidates. Existing
+results remain useful controls, but they do not establish the final library. For a chosen target density,
+`sample_for_density` performs a bisection search over the parameter to
 hit the requested density band (0.1–0.6). Geometries are **periodic**: a strut that leaves one face
 of the cell continues on the opposite face, exactly matching what the FEA solver assumes.
 
@@ -154,7 +157,8 @@ Option A — exists only in the docs; it is a contingency and is not built.)
   model), so we know the *achieved* properties; applies the **synthesizability filter** — single
   connected component, minimum wall thickness, overhang estimate; reports validity rate and
   reconstruction error (target vs. achieved) with parity plots.
-- `src/export/export_stl.py`: ranks valid candidates by reconstruction error, exports the top-N to
+- `src/export/export_stl.py`: ranks valid candidates by mean relative error across E, density, and ν
+  when all are available, exports the top-N to
   smooth STL, and checks watertightness.
 - **Augmentation** (`src/data/augment.py`): each cell can be rotated by any of the 24 proper cube
   rotations to multiply the effective dataset ~24× — but only *proper rotations* (no mirror
@@ -224,12 +228,14 @@ tests/            170 passing tests + tests/smoke_test.py (env DoD; run it direc
 
 ## 8. Current status & what's left
 
+The v1.2 local Phase 0 diagnostic is closed for the provisional pre-release path under DL-6. All 16,000 attempts and final reporting completed, retaining 1,560 separated cells at diagnostic `eps_open = 0.04`. All families remain unsaturated. Phase 1/2 implementations have passed bounded local FEA and integrated dataset tests. The full corrected-stream capacity campaign, qualified pilot and numerical qualification remain server work under DL-8 and DL-9. See [PROGRESS.md](PROGRESS.md), [dataset scope](DATASET_SCOPE.md) and [Phase 0 checklist](docs/PHASE0_2_DIAGNOSTICS.md).
+
 **Scope note (2026-10-22).** The full suite passes **170 tests** and `ruff check src tests scripts`
 is clean. A code review found that the old Option-B soft graph used zero-padded neighbours while the
 hard validity filter is periodic. The proxy now uses circular boundaries, matching the filter's
 convention. Everything below labeled *legacy* therefore describes the old zero-padded proxy and is
 retained as an audit trail, not as evidence about the current model. The current evidence is the
-matched corrected-proxy comparison in §8.1.
+matched corrected-proxy comparison in Section 8.1.
 
 ### 8.1 Corrected-proxy matched results (current evidence)
 
@@ -254,7 +260,7 @@ real-FEA path. Every number below is re-derived from the stored `per_sample.csv`
 
 **Selected sampler weights** (`outputs/ema_validation*/`): V1 selected `ema-0.9999` for *both* arms;
 V1f selected `ema-0.9995` (physics-on) and `live` (physics-off). The multi-decay tracking therefore
-resolves the old "EMA is broken" symptom differently per run — see the caveat in §8.2.
+resolves the old "EMA is broken" symptom differently per run — see the caveat in Section 8.2.
 
 Cite the four finished runs, not any interrupted attempts.
 
@@ -273,15 +279,15 @@ Cite the four finished runs, not any interrupted attempts.
 
 Sources: `outputs/final_acceptance/summary.{md,json}` and
 `outputs/final_acceptance_v1f/summary.{md,json}`. `ρ<0.25` / `ρ≥0.25` are validity counts split at
-the low-density corner identified in `FINDINGS.md` §2.
+the low-density corner identified in `docs/PROJECT_REFERENCE.md` §8.7 (low-density corner).
 
 #### What the matched comparison says
 
 **The physics-off arm leads on validity in both pipelines, on both target sets.** V1: 94.0% vs 88.0%
 held-out, 98.1% vs 95.4% off-manifold. V1f: 94.0% vs 90.0% held-out, 96.3% vs 95.4% off-manifold.
-The property metrics agree — physics-off has lower E and ν error and higher R² in 7 of the 8
-property × dataset × target-set cells; density is the exception (physics-off is worse on ρ in V1
-off-manifold and V1f held-out).
+The property metrics agree on E and ν: physics-off has lower error in all 8 dataset × target-set
+comparisons. Density is the exception (physics-off is worse on ρ in V1 off-manifold and V1f
+held-out). These are single-seed comparisons.
 
 This **reproduces the legacy direction** on the corrected code, so the legacy verdict is now
 supported by a matched run rather than only by the legacy implementation. It remains a
@@ -294,7 +300,7 @@ physics-off arms — the same ordering and roughly the same 4–6× ratio as the
 but two orders of magnitude smaller in absolute terms. The final logged loss is 0.00302 (V1 on) vs
 0.00263 (V1 off) and 0.00378 (V1f on) vs 0.00396 (V1f off): the legacy "3.6× loss ratio" does
 **not** reproduce (ratios 1.15× and 0.95×), because the physics term's magnitude changed with the
-boundary condition. The legacy gradient-forensics mechanism in `FINDINGS.md` §1 therefore does not
+boundary condition. The legacy gradient-forensics mechanism in `docs/PROJECT_REFERENCE.md` §8.7 (legacy proxy) therefore does not
 transfer; only the outcome does.
 
 **Failure-mode shift with the corrected dataset.** V1's physics-on failures on the held-out set were
@@ -386,13 +392,12 @@ on the held-out set).
 
 **Scope:** every number, mechanism, and causal statement in this subsection refers to the legacy
 zero-padded physics proxy and fixed-rotation training behaviour. It is retained as an audit trail
-only; §8.1 supersedes it for the physics-loss comparison.
+only; Section 8.1 supersedes it for the physics-loss comparison.
 
-**Legacy acceptance run.** The §7.1 acceptance run (50 held-out targets, real FEA, **live** weights)
+**Legacy acceptance run.** The Section 7.1 acceptance run (50 held-out targets, real FEA, **live** weights)
 reached validity **92.0%** (46/50) with 0 FEA failures and reconstruction error E 3.63% / ρ 1.51% /
 ν 0.99%, R² 0.995 / 0.998 / 0.958. Export produced 5/5 watertight STLs
-(`outputs/acceptance_30k/export_final`). Validity is a **low-density-corner** number (`FINDINGS.md`
-§2): all 4 failures are gyroid at ρ < 0.25 (every non-gyroid ρ < 0.25 target passes; every ρ ≥ 0.25
+(`outputs/acceptance_30k/export_final`). Validity is a **low-density-corner** number (`docs/PROJECT_REFERENCE.md` §8.7, “Where validity failed”): all 4 failures are gyroid at ρ < 0.25 (every non-gyroid ρ < 0.25 target passes; every ρ ≥ 0.25
 target passes), and pooled across the recorded legacy eval sets 85.7% of failures sit below ρ =
 0.25, where pooled validity is 98.7% above that line.
 
@@ -417,7 +422,7 @@ is 13.75%, inside the ≤15% gate.
 
 | metric | physics-ON (λ₁=0.05) | physics-OFF (λ₁=0) |
 |---|---|---|
-| §7.1 validity, 50 held-out | 92.0% | **94.0%** |
+| Section 7.1 validity, 50 held-out | 92.0% | **94.0%** |
 | FEA solver failures | 0 | 0 |
 | E mean error / R² | 3.63% / 0.9954 | **2.44% / 0.9979** |
 | ρ mean error / R² | 1.51% / 0.9978 | **1.30% / 0.9981** |
@@ -449,7 +454,7 @@ strongly anti-correlated with target density (r ≈ −0.43), and the worst case
 low-density targets in both arms, so the paired test is what establishes the per-target difference.
 This mechanism is a legacy-proxy finding; do not carry it over to the corrected proxy.
 
-**How the ablation verdict should be read (scoping, not science).** `ROADMAP.md` §7.2 commits the
+**How the ablation verdict should be read (scoping, not science).** `ROADMAP.md` Section 7.2 commits the
 baseline only to the ablation being **documented, even if the effect is small** — not to the loss
 *working*. On that reading the baseline obligation is fully met. What the ablation does **not**
 support is any claim that Option B is *necessary* or *beneficial* at λ₁ = 0.05 on this architecture,
@@ -544,14 +549,14 @@ equivalent 3D claim-to-artifact pack yet.
 
 ### 8.4 What's left
 
-The binding lock-in checklist with per-item status is [`ROADMAP.md`](ROADMAP.md) §7.2. Open items are:
+The binding lock-in checklist with per-item status is [`ROADMAP.md`](ROADMAP.md) Section 7.2. Open items are:
 
 1. **Second seed.** A seed-1 physics-on/off pair on the V1f dataset is the highest-value robustness
    check (~5 GPU hours). Do not resume the cancelled partial run.
 2. **Broader multi-draw uncertainty.** Current intervals describe draw variability on one seed and
    one fixed target set; additional seeds are needed for training-run uncertainty.
 3. **Deadline.** Confirm the submission deadline and rescale the week-based timeline in `ROADMAP.md`
-   §8.1.
+   Section 8.1.
 4. **Human gates.** Clean-checkout reproduction by each team member and supervisor sign-off remain
    open.
 
@@ -563,16 +568,13 @@ The binding lock-in checklist with per-item status is [`ROADMAP.md`](ROADMAP.md)
   and held-out R² 0.996/0.999/0.934. Off-manifold E R² remains below 0.85 in every corrected arm.
   Keep these results and caveats explicit; do not label the physics-on acceptance a clean pass.
 
-Nothing above is committed. The working tree contains ongoing audit changes and earlier uncommitted
-research/code/docs artifacts; stage, commit, or push only on explicit instruction.
-
 ## 9. Get running
 
 ```sh
 export MAMBA_ROOT_PREFIX=$PWD/.mamba
 micromamba run -n metamaterials python tests/smoke_test.py     # env check
-micromamba run -n metamaterials python -m pytest tests -q      # 170 tests
-micromamba run -n metamaterials ruff check src tests scripts  # lint
+micromamba run -n metamaterials python -m pytest tests -q      # 175 tests
+micromamba run -n metamaterials ruff check src tests scripts/derive_corrected_dataset.py scripts/select_ema_weights.py
 ```
 
 `RUN-BASE.md` is the end-to-end walkthrough (dataset → train → sample → evaluate → export →

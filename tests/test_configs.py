@@ -70,6 +70,14 @@ def test_evaluation_material_and_resolution_match_dataset():
     assert evaluation["void_scale"] == dataset["homogenization"]["void_scale"]
 
 
+def test_seed1_robustness_config_matches_v1f_except_for_seed():
+    seed1 = _cfg("train_baseline_seed1.yaml")
+    v1f = _cfg("train_baseline_v1f.yaml")
+    assert seed1["seed"] == 1
+    assert seed1["data"]["hdf5"] == "data/v1f/dataset_train.h5"
+    assert {**seed1, "seed": 0} == v1f
+
+
 def test_check_conditioning_order_accepts_locked_order():
     # top level (dataset.yaml) and nested under data (training configs)
     check_conditioning_order({"conditioning_order": CONDITIONING_ORDER})

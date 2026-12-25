@@ -21,7 +21,6 @@ dependencies:
   # Geometry / meshing / visualization
   - scikit-image>=0.22
   - meshio>=5.3
-  - gmsh>=4.11           # conda build is CLI-only (no `import gmsh`); meshio drives it
   - pyvista>=0.43
   - trimesh>=4.0
 
@@ -29,7 +28,6 @@ dependencies:
   - pyyaml>=6.0
   - wandb>=0.16
   - tensorboard>=2.14
-  - tqdm>=4.66
 
   # Data manifests (Parquet/CSV)
   - pandas>=2.2

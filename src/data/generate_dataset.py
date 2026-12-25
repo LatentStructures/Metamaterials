@@ -652,6 +652,8 @@ def generate(config_path: str | Path, mock_fea: bool = False,
             f"{min_total} before publishing the dataset"
         )
 
+    valid_flags = _validity_flags(records)
+
     splits = _stratify_splits(records, config["splits"],
                               config["relative_density_range"],
                               np.random.default_rng(seed + 1))
@@ -708,7 +710,9 @@ def generate(config_path: str | Path, mock_fea: bool = False,
             meta[k]["achieved_density"] = float(r["achieved_density"])
             meta[k]["E_eff"] = float(r.get("E_eff", r["cond"][CONDITIONING_ORDER.index("E")]))
             meta[k]["nu_eff"] = float(r.get("nu_eff", r["cond"][CONDITIONING_ORDER.index("nu")]))
-            meta[k]["valid"] = 1
+            meta[k]["valid"] = int(
+                valid_flags[i]
+            )
 
         h5_path = REPO_ROOT / config["hdf5"].format(split=split_name)
         write_conditioned_hdf5(h5_path, vox, cond_norm, stiffness=stiff,
@@ -746,14 +750,27 @@ def generate(config_path: str | Path, mock_fea: bool = False,
         LOG.info("wrote %d distinct held-out target vectors to %s",
                  target_count, target_path)
 
-    validity_report = _validity_summary(manifest, records, config)
+    validity_report = _validity_summary(manifest, records, config, valid_flags)
     _write_data_card(manifest, config, records, failed,
                      void_scale, float(time.time() - t0), validation,
                      validity_report)
 
 
+def _validity_flags(records: list[dict]) -> list[bool]:
+    """Apply the evaluation filter once so metadata and the data card agree."""
+    eval_cfg_path = REPO_ROOT / "configs" / "evaluate.yaml"
+    filter_cfg = load_yaml(eval_cfg_path) if eval_cfg_path.exists() else {}
+    from src.validation import evaluate_validity
+
+    return [
+        evaluate_validity(np.asarray(record["voxels"], dtype=bool), filter_cfg)[0]
+        for record in records
+    ]
+
+
 def _validity_summary(manifest: pd.DataFrame, records: list[dict],
-                      config: dict) -> dict | None:
+                      config: dict, valid_flags: list[bool] | None = None
+                      ) -> dict | None:
     """Periodic synthesizability rate over the dataset, for the data card.
 
     Uses the same filter thresholds as the evaluation pipeline
@@ -762,18 +779,12 @@ def _validity_summary(manifest: pd.DataFrame, records: list[dict],
     arrays are no longer in memory), in which case the card just omits the
     section.
     """
-    if not records or "voxels" not in records[0]:
+    if not records or "voxels" not in records[0] or valid_flags is None:
         return None
     try:
-        from src.config import load_yaml
-        from src.validation import evaluate_validity
-
-        eval_cfg_path = REPO_ROOT / "configs" / "evaluate.yaml"
-        filter_cfg = load_yaml(eval_cfg_path) if eval_cfg_path.exists() else {}
         rates: dict[str, dict] = {}
         valid = 0
-        for r in records:
-            ok, _ = evaluate_validity(np.asarray(r["voxels"], dtype=bool), filter_cfg)
+        for r, ok in zip(records, valid_flags, strict=True):
             valid += int(ok)
             fam = r["family"]
             rates.setdefault(fam, {"valid": 0, "total": 0})
